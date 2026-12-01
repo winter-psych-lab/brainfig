@@ -1,0 +1,58 @@
+"""Colormaps and palettes.
+
+Edge colormaps start close to the paper colour, so weak connections recede
+and only strong ones carry visual weight.
+"""
+
+from matplotlib.colors import LinearSegmentedColormap
+
+
+def ramp(name, colors, n=256):
+    return LinearSegmentedColormap.from_list(name, colors, N=n)
+
+
+# Pale yellow -> teal -> navy (YlGnBu-like), as in de Lange et al. 2019.
+EDGES = ramp("bf_edges", ["#eeeec4", "#c2e3b3", "#7fcdbb", "#41b6c4", "#1d91c0", "#225ea8", "#172f73"])
+
+# Signed networks (e.g. CPM positive / negative): two one-sided ramps
+# instead of one diverging map, so each sign fades out on its own.
+POSITIVE = ramp("bf_positive", ["#f2d3c9", "#e29a82", "#c65a43", "#8e1f1d"])
+NEGATIVE = ramp("bf_negative", ["#d2dcee", "#8ea8d4", "#3f66ae", "#1b2d6b"])
+
+NEUTRAL_EDGE = ramp("bf_neutral_edge", ["#dcdcdc", "#a6a6a6", "#595959"])
+
+NODE_GREY = "#9b9b9b"
+NODE_FAINT = "#d4d4d4"
+
+SILHOUETTE_LINE = "#bdbdbd"
+SILHOUETTE_FILL = "#f3f3f3"
+
+# Yeo et al. 2011 7-network colours (official) and a muted variant that
+# sits better next to grey edges and in print.
+YEO7 = {
+    "Vis": "#781286",
+    "SomMot": "#4682b4",
+    "DorsAttn": "#00760e",
+    "SalVentAttn": "#c43afa",
+    "Limbic": "#dcf8a4",
+    "Cont": "#e69422",
+    "Default": "#cd3e4e",
+}
+YEO7_MUTED = {
+    "Vis": "#8759a3",
+    "SomMot": "#5a8fbd",
+    "DorsAttn": "#3d8a57",
+    "SalVentAttn": "#c37ad3",
+    "Limbic": "#a9b85e",
+    "Cont": "#df9a3e",
+    "Default": "#c4505c",
+}
+YEO7_NAMES = {
+    "Vis": "Visual",
+    "SomMot": "Somatomotor",
+    "DorsAttn": "Dorsal attention",
+    "SalVentAttn": "Ventral attention",
+    "Limbic": "Limbic",
+    "Cont": "Control",
+    "Default": "Default mode",
+}
