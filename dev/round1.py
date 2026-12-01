@@ -18,12 +18,12 @@ np.fill_diagonal(fc, 0)
 atlas = schaefer_from_centroid_csv(HERE / "data" / "Schaefer2018_400Parcels_7Networks_centroids.csv")
 
 VARIANTS = {
-    "A_vdh_axial": dict(views="axial", outline="none", width=62),
-    "B_glass_three_views": dict(views=("sagittal", "coronal", "axial"), outline="line", width=120),
+    "A_vdh_axial": dict(views="axial", outline="none", node_size=1.8, unconnected="show", width=62),
+    "B_glass_three_views": dict(views=("sagittal", "coronal", "axial"), outline="line", node_size=1.8, unconnected="show", width=120),
     "C_signed_cpm": dict(views=("sagittal", "coronal", "axial"), signed=True, per_node=1, top=300, node_size="degree",
                          outline="filled", width=120),
     "D_network_nodes": dict(views="axial", node_color="network", node_size=2.2,
-                            edge_cmap=C.NEUTRAL_EDGE, outline="line", width=62),
+                            edge_cmap=C.NEUTRAL_EDGE, outline="line", unconnected="show", width=62),
 }
 
 for name, kw in VARIANTS.items():
