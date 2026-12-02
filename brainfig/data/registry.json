@@ -1,4 +1,28 @@
 {
+ "fsaverage/tpl-fsaverage_hemi-L_den-164k_atlas-Desikan2006_seg-aparc_desc-curated_dseg.label.gii": {
+  "url": "https://templateflow.s3.amazonaws.com/tpl-fsaverage/tpl-fsaverage_hemi-L_den-164k_atlas-Desikan2006_seg-aparc_desc-curated_dseg.label.gii",
+  "sha256": "eaf4e110cb78cff696d708f281c2b322f6db06c1e2f3f29ca36b19ca8eccc6e3"
+ },
+ "fsaverage/tpl-fsaverage_hemi-L_den-164k_atlas-Destrieux2009_dseg.label.gii": {
+  "url": "https://templateflow.s3.amazonaws.com/tpl-fsaverage/tpl-fsaverage_hemi-L_den-164k_atlas-Destrieux2009_dseg.label.gii",
+  "sha256": "c7345825e3fcf39c70ad8b54b2b6907779f016c54a0700b11b3a3bc7f78cef77"
+ },
+ "fsaverage/tpl-fsaverage_hemi-L_den-164k_sphere.surf.gii": {
+  "url": "https://templateflow.s3.amazonaws.com/tpl-fsaverage/tpl-fsaverage_hemi-L_den-164k_sphere.surf.gii",
+  "sha256": "3b9219cb95973baa491f0663562d78c3a1f5cf8d2da87294e3bcabb8bb0ad24c"
+ },
+ "fsaverage/tpl-fsaverage_hemi-R_den-164k_atlas-Desikan2006_seg-aparc_desc-curated_dseg.label.gii": {
+  "url": "https://templateflow.s3.amazonaws.com/tpl-fsaverage/tpl-fsaverage_hemi-R_den-164k_atlas-Desikan2006_seg-aparc_desc-curated_dseg.label.gii",
+  "sha256": "db230e8cb5ab5f40cad46eca7090a93411c5a62f8f62f5cc0f3732b828f13c61"
+ },
+ "fsaverage/tpl-fsaverage_hemi-R_den-164k_atlas-Destrieux2009_dseg.label.gii": {
+  "url": "https://templateflow.s3.amazonaws.com/tpl-fsaverage/tpl-fsaverage_hemi-R_den-164k_atlas-Destrieux2009_dseg.label.gii",
+  "sha256": "10ddd7ae1a198e0bfb7567725ef3f6fc983aa4b9bf08821fc1bbc872405de9c8"
+ },
+ "fsaverage/tpl-fsaverage_hemi-R_den-164k_sphere.surf.gii": {
+  "url": "https://templateflow.s3.amazonaws.com/tpl-fsaverage/tpl-fsaverage_hemi-R_den-164k_sphere.surf.gii",
+  "sha256": "76fdf4066dd52e867e1d768f059caf1342bd4c957b3f016eab5774e9701d30fb"
+ },
  "fslr/tpl-fsLR_den-32k_hemi-L_inflated.surf.gii": {
   "url": "https://templateflow.s3.amazonaws.com/tpl-fsLR/tpl-fsLR_den-32k_hemi-L_inflated.surf.gii",
   "sha256": "1672da09e4eb112883fe76fe36e8167340e3dbcb9ba28d1f7b83b55acace635a"
@@ -30,6 +54,30 @@
  "fslr/tpl-fsLR_hemi-R_den-32k_desc-nomedialwall_dparc.label.gii": {
   "url": "https://templateflow.s3.amazonaws.com/tpl-fsLR/tpl-fsLR_hemi-R_den-32k_desc-nomedialwall_dparc.label.gii",
   "sha256": "698f46b399f5a89829f83cc697e32dc8841031fbf31ffef75aaaa0c4a16c3015"
+ },
+ "fslr/tpl-fsLR_space-fsaverage_hemi-L_den-32k_sphere.surf.gii": {
+  "url": "https://templateflow.s3.amazonaws.com/tpl-fsLR/tpl-fsLR_space-fsaverage_hemi-L_den-32k_sphere.surf.gii",
+  "sha256": "31987d139b6cdf1040188d1795bf23c213c57f8e84fb45f2c04823d996b0defc"
+ },
+ "fslr/tpl-fsLR_space-fsaverage_hemi-R_den-32k_sphere.surf.gii": {
+  "url": "https://templateflow.s3.amazonaws.com/tpl-fsLR/tpl-fsLR_space-fsaverage_hemi-R_den-32k_sphere.surf.gii",
+  "sha256": "8c1f67fa8fb3024ad3b292be995d5c9bae07dc4dbdd53fbac48e511e1366553d"
+ },
+ "glasser/CortexSubcortex_ColeAnticevic_NetPartition_wSubcorGSR_parcels_LR.dlabel.nii": {
+  "url": "https://raw.githubusercontent.com/ColeLab/ColeAnticevicNetPartition/master/CortexSubcortex_ColeAnticevic_NetPartition_wSubcorGSR_parcels_LR.dlabel.nii",
+  "sha256": "9f60847bf5044eeaba7516fdf62938006e243712d105029314062c510a3b03e2"
+ },
+ "glasser/CortexSubcortex_ColeAnticevic_NetPartition_wSubcorGSR_parcels_LR_LabelKey.txt": {
+  "url": "https://raw.githubusercontent.com/ColeLab/ColeAnticevicNetPartition/master/CortexSubcortex_ColeAnticevic_NetPartition_wSubcorGSR_parcels_LR_LabelKey.txt",
+  "sha256": "2d12fea6d84be2d82f9d146e7fa9fa2fe54a91fade32e6febb74adf53b583adf"
+ },
+ "glasser/LICENSE": {
+  "url": "https://raw.githubusercontent.com/ColeLab/ColeAnticevicNetPartition/master/LICENSE",
+  "sha256": "7f36e1a470ec5f5a56b9c0dae13e107dda88fb71d83340346654294a5c19318d"
+ },
+ "glasser/network_labelfile.txt": {
+  "url": "https://raw.githubusercontent.com/ColeLab/ColeAnticevicNetPartition/master/network_labelfile.txt",
+  "sha256": "b8465edbce092243484fe03f78af0a987d0ad17c34a33254f4a079a5c209a18d"
  },
  "mni/tpl-MNI152NLin2009cAsym_res-01_T1w.nii.gz": {
   "url": "https://templateflow.s3.amazonaws.com/tpl-MNI152NLin2009cAsym/tpl-MNI152NLin2009cAsym_res-01_T1w.nii.gz",
@@ -198,5 +246,53 @@
  "schaefer/Schaefer2018_900Parcels_7Networks_order_FSLMNI152_1mm.Centroid_RAS.csv": {
   "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_900Parcels_7Networks_order_FSLMNI152_1mm.Centroid_RAS.csv",
   "sha256": "235c65538c0ba56dea298f44ade49acd25c7e3e3062bb7e37f194befb3079b61"
+ },
+ "tian/Tian_Subcortex_S1_3T_2009cAsym.nii.gz": {
+  "url": "https://raw.githubusercontent.com/yetianmed/subcortex/master/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S1_3T_2009cAsym.nii.gz",
+  "sha256": "8dfc445aebd2177c30e4f116dba4aee6be0dd96a0dfc522a95037e5ab09cf36a"
+ },
+ "tian/Tian_Subcortex_S1_3T_COG.txt": {
+  "url": "https://raw.githubusercontent.com/yetianmed/subcortex/master/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S1_3T_COG.txt",
+  "sha256": "a9c883e231a0e07ed36ebb73c2ea4deaf32d4de4b874d84e6fd6dc7e3d9d5828"
+ },
+ "tian/Tian_Subcortex_S1_3T_label.txt": {
+  "url": "https://raw.githubusercontent.com/yetianmed/subcortex/master/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S1_3T_label.txt",
+  "sha256": "f8dc7acae3483952d41d49b9145b4d13c5bc28da1c410114a561a5efda55db8c"
+ },
+ "tian/Tian_Subcortex_S2_3T_2009cAsym.nii.gz": {
+  "url": "https://raw.githubusercontent.com/yetianmed/subcortex/master/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S2_3T_2009cAsym.nii.gz",
+  "sha256": "8ba4adc6b50fc68f9ccc70c16e627486e6bb44306997af578cc3682f8103fa58"
+ },
+ "tian/Tian_Subcortex_S2_3T_COG.txt": {
+  "url": "https://raw.githubusercontent.com/yetianmed/subcortex/master/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S2_3T_COG.txt",
+  "sha256": "b3e53e4920f85a0a2761935799c92ab93f20436d3d17dc4d0184627fd69badf6"
+ },
+ "tian/Tian_Subcortex_S2_3T_label.txt": {
+  "url": "https://raw.githubusercontent.com/yetianmed/subcortex/master/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S2_3T_label.txt",
+  "sha256": "f1c498182107b1a3ceae737f3c140e8053e045d0e9ec0a71bfa05ae8a17d2be5"
+ },
+ "tian/Tian_Subcortex_S3_3T_2009cAsym.nii.gz": {
+  "url": "https://raw.githubusercontent.com/yetianmed/subcortex/master/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S3_3T_2009cAsym.nii.gz",
+  "sha256": "f996886fe9cc497b29b0502b8a202022152868c3880f7df8c4f0b07eddb2fd04"
+ },
+ "tian/Tian_Subcortex_S3_3T_COG.txt": {
+  "url": "https://raw.githubusercontent.com/yetianmed/subcortex/master/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S3_3T_COG.txt",
+  "sha256": "0ad4d21da08765d98d16a9bbca8cd03e32bcb6313aca688e48e8774197ab43e5"
+ },
+ "tian/Tian_Subcortex_S3_3T_label.txt": {
+  "url": "https://raw.githubusercontent.com/yetianmed/subcortex/master/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S3_3T_label.txt",
+  "sha256": "66f0415163459e4b9e8524efeff138b8889a04f635c6e053f663c93fbacb215d"
+ },
+ "tian/Tian_Subcortex_S4_3T_2009cAsym.nii.gz": {
+  "url": "https://raw.githubusercontent.com/yetianmed/subcortex/master/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S4_3T_2009cAsym.nii.gz",
+  "sha256": "b7cbc4a73df19e2f0e00afb03e0bc8a112be934699ab61b9a07cf171f92d029a"
+ },
+ "tian/Tian_Subcortex_S4_3T_COG.txt": {
+  "url": "https://raw.githubusercontent.com/yetianmed/subcortex/master/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S4_3T_COG.txt",
+  "sha256": "d15c46610bf6a2c43f7c80298720c89bec58bd0c39df9693a3f0f0ba009e6ec2"
+ },
+ "tian/Tian_Subcortex_S4_3T_label.txt": {
+  "url": "https://raw.githubusercontent.com/yetianmed/subcortex/master/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S4_3T_label.txt",
+  "sha256": "cf83c88cddc3254ced389be1788cd172db4a01cb00f205fdd428804d994b930b"
  }
 }

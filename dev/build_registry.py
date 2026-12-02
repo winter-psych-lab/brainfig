@@ -35,6 +35,31 @@ for n in range(100, 1001, 100):
         d = f"Schaefer2018_{n}Parcels_{k}Networks_order.dlabel.nii"
         SOURCES[f"schaefer/{d}"] = f"{CBIG}/HCP/fslr32k/cifti/{d}"
 
+# Spheres for moving fsaverage labels onto fsLR-32k (TemplateFlow)
+for h in ("L", "R"):
+    name = f"tpl-fsLR_space-fsaverage_hemi-{h}_den-32k_sphere.surf.gii"
+    SOURCES[f"fslr/{name}"] = f"{TF}/tpl-fsLR/{name}"
+    name = f"tpl-fsaverage_hemi-{h}_den-164k_sphere.surf.gii"
+    SOURCES[f"fsaverage/{name}"] = f"{TF}/tpl-fsaverage/{name}"
+    # Desikan-Killiany (curated aparc) and Destrieux 2009 on fsaverage (TemplateFlow)
+    for atlas in ("Desikan2006_seg-aparc_desc-curated", "Destrieux2009"):
+        name = f"tpl-fsaverage_hemi-{h}_den-164k_atlas-{atlas}_dseg.label.gii"
+        SOURCES[f"fsaverage/{name}"] = f"{TF}/tpl-fsaverage/{name}"
+
+# Glasser HCP-MMP1.0 with Cole-Anticevic networks (ColeLab; non-commercial license)
+COLE = "https://raw.githubusercontent.com/ColeLab/ColeAnticevicNetPartition/master"
+for name in ("CortexSubcortex_ColeAnticevic_NetPartition_wSubcorGSR_parcels_LR.dlabel.nii",
+             "CortexSubcortex_ColeAnticevic_NetPartition_wSubcorGSR_parcels_LR_LabelKey.txt",
+             "network_labelfile.txt", "LICENSE"):
+    SOURCES[f"glasser/{name}"] = f"{COLE}/{name}"
+
+# Tian subcortex S1-S4 (yetianmed/subcortex)
+TIAN = "https://raw.githubusercontent.com/yetianmed/subcortex/master/Group-Parcellation/3T/Subcortex-Only"
+for k in (1, 2, 3, 4):
+    for suffix in ("2009cAsym.nii.gz", "label.txt", "COG.txt"):
+        name = f"Tian_Subcortex_S{k}_3T_{suffix}"
+        SOURCES[f"tian/{name}"] = f"{TIAN}/{name}"
+
 
 def main():
     out = Path(__file__).parents[1] / "brainfig" / "data" / "registry.json"

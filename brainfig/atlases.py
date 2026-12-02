@@ -78,6 +78,10 @@ class Atlas:
             if all(p.isdigit() for p in rest):
                 rest = [self.group_short(net)] + rest
             return " ".join(rest)
+        if len(parts) > 1 and parts[0] in ("LH", "RH"):  # e.g. LH_superiorfrontal, LH_V1
+            return "_".join(parts[1:])
+        if name.endswith(("-lh", "-rh")):  # Tian
+            return name[:-3]
         return name
 
 

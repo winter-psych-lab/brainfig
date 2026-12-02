@@ -122,11 +122,16 @@ def _edge_paths(ai, aj, bundle_i=None, bundle_j=None):
     return paths
 
 
+MIN_LABEL_DEG = 7.0  # ring labels of shorter arcs are left out (they would collide)
+
+
 def _ring(ax, atlas, spans, ring):
     for hemi, group, a0, a1 in spans:
         lo, hi = sorted(np.degrees([a0, a1]))
         color = atlas.group_color(group) if ring == "color" else "#d6d6d6"
         ax.add_patch(Wedge((0, 0), R_RING[1], lo, hi, width=R_RING[1] - R_RING[0], fc=color, ec="none", zorder=1))
+        if hi - lo < MIN_LABEL_DEG:
+            continue
         mid = np.radians((lo + hi) / 2)
         x, y = np.cos(mid) * R_LABEL, np.sin(mid) * R_LABEL
         ha = "center" if abs(np.cos(mid)) < 0.15 else ("left" if x > 0 else "right")

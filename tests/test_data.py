@@ -37,3 +37,26 @@ def test_cache_dir_follows_environment(tmp_path, monkeypatch):
     monkeypatch.setenv("BRAINFIG_DATA", str(tmp_path / "cache"))
     assert data.cache_dir() == tmp_path / "cache"
     assert (tmp_path / "cache").is_dir()
+
+
+@pytest.mark.parametrize("name", ["tian_s5", "glasser400", "desikan+shen268"])
+def test_more_unknown_names(name):
+    with pytest.raises(ValueError):
+        datasets.atlas(name)
+
+
+def test_combine_keeps_order_and_offsets_surface_labels(atlas):
+    import numpy as np
+    import pandas as pd
+
+    from brainfig.atlases import Atlas
+
+    cortex = Atlas("ctx", atlas.labels.iloc[:4].reset_index(drop=True), dict(atlas.group_colors),
+                   surface_labels={"L": np.array([0, 1, 2]), "R": np.array([3, 4, 0])})
+    sub = Atlas("sub", pd.DataFrame({"name": ["THA-lh", "THA-rh"], "hemi": ["L", "R"], "network": ["THA"] * 2,
+                                     "x": [-10.0, 10.0], "y": [-18.0, -18.0], "z": [6.0, 6.0]}), {"THA": "#8f6f5c"})
+    both = datasets.combine(cortex, sub)
+    assert both.n_regions == 6 and both.name == "ctx+sub"
+    assert list(both.labels["name"][-2:]) == ["THA-lh", "THA-rh"]
+    np.testing.assert_array_equal(both.surface_labels["L"], [0, 1, 2])  # cortex first: numbers unchanged
+    assert both.group_color("THA") == "#8f6f5c"

@@ -34,9 +34,16 @@ bf.slices("zstat.nii.gz", threshold=3.1)     # any MNI-space stat map
 bf.glass("zstat.nii.gz", threshold=3.1)
 ```
 
-Atlases: `"schaefer100"` to `"schaefer1000"` with 7 Yeo networks, or with
-17 when you add `_17` (e.g. `"schaefer200_17"`). Your own atlas works too:
-wrap it in `bf.Atlas`.
+| Atlas | Name | Regions | Groups | Source |
+|---|---|---|---|---|
+| Schaefer 2018 | `"schaefer100"` … `"schaefer1000"`, `_17` for 17 networks | 100–1000 | Yeo 7 / 17 networks | CBIG |
+| Tian 2020 subcortex | `"tian_s1"` … `"tian_s4"` | 16–54 | structures | yetianmed/subcortex |
+| Desikan-Killiany | `"desikan"` | 68 | lobes | TemplateFlow fsaverage, moved to fsLR |
+| Destrieux 2009 | `"destrieux"` | 148 | lobes | TemplateFlow fsaverage, moved to fsLR |
+| Glasser HCP-MMP1.0 | `"glasser"` | 360 | Cole-Anticevic networks | ColeLab (non-commercial license) |
+
+Combine atlases with `+`, e.g. `"schaefer400+tian_s2"` (432 regions, cortex
+first). Your own atlas works too: wrap it in `bf.Atlas`.
 
 ## Connectome
 
