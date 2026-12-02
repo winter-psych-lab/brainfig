@@ -14,7 +14,8 @@ until it looks right, then frozen:
 | `surface` | frozen (design rounds 1–2) |
 | multi-panel `Figure` | frozen (design round 1) |
 | `slices` | frozen (design round 1) |
-| `glass` | in design (round 2) |
+| `glass` | frozen (design rounds 1–2) |
+| package polish | next |
 
 ## Connectome
 
@@ -171,6 +172,22 @@ Defaults:
 
 The template files are TemplateFlow's `tpl-MNI152NLin2009cAsym`
 (`res-01_T1w` and `res-01_desc-brain_mask`).
+
+## Glass brain
+
+The strongest voxel along each line of sight, on the connectome's brain
+silhouettes.
+
+```python
+fig, axes = bf.glass("zstat.nii.gz", template, threshold=3.1, cortex=cortex)
+```
+
+- **Cortex:** with `cortex=` (recommended) a very faint folded surface sits
+  under the clusters, showing which gyrus each one is on.
+- **Signs:** signed maps keep the sign of the strongest voxel; `center=None`
+  gives one-sided maps on the red ramp.
+- **Edges:** cluster edges are refined to 1/3 mm, so they are smooth.
+- **Outlines:** `mode="outline"` draws cluster outlines with a line key.
 
 ## Development
 

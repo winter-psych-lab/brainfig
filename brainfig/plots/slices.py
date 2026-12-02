@@ -284,8 +284,9 @@ def glass(
     """Glass brain: the strongest voxel along each line of sight, on the
     connectome's brain silhouettes.
 
-    mode : "fill" (coloured clusters) or "outline" (cluster outlines only)
-    cortex : a ``Cortex`` to draw a faint folded surface under the projection
+    cortex : a ``Cortex``; recommended (round-2 default look): a faint folded
+        surface under the projection shows which gyrus a cluster sits on
+    mode : "fill" (coloured clusters, default) or "outline" (cluster outlines)
     outline : silhouette, "filled" or "line"
     Signed maps keep the sign of the strongest voxel along each line of sight.
     """
