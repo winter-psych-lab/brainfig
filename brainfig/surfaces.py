@@ -73,17 +73,29 @@ def _smooth(x, faces, steps):
 
 
 def load_cifti(path):
-    """nib.load for CIFTI files, without nibabel's harmless 'pixdim' message
-    (CIFTI headers carry no voxel sizes, which nibabel reports on load)."""
-    import logging
+    """Read a CIFTI-2 file (e.g. .dlabel.nii) as an object with ``header``
+    (a ``Cifti2Header``, so ``header.get_axis(i)`` works) and ``dataobj``.
 
-    logger = logging.getLogger("nibabel.global")
-    level = logger.level
-    logger.setLevel(logging.CRITICAL)
-    try:
-        return nib.load(path)
-    finally:
-        logger.setLevel(level)
+    Parsed directly from the NIfTI-2 header, the CIFTI XML extension and the
+    data block instead of ``nib.load``: CIFTI headers have no voxel sizes
+    (pixdim = 0), which some nibabel / numpy combinations reject while
+    building the image ("zooms must be positive").
+    """
+    from types import SimpleNamespace
+
+    import nibabel.cifti2  # noqa: F401  (registers the CIFTI extension type)
+    from nibabel.nifti2 import Nifti2Header
+
+    with open(path, "rb") as f:
+        hdr = Nifti2Header.from_fileobj(f, check=False)
+        ext = next((e for e in hdr.extensions if e.get_code() == 32), None)
+        if ext is None:
+            raise ValueError(f"{path} has no CIFTI-2 extension.")
+        ndim = int(hdr["dim"][0])
+        shape = tuple(int(d) for d in hdr["dim"][5:ndim + 1])  # CIFTI rows x columns
+        f.seek(int(hdr["vox_offset"]))
+        data = np.frombuffer(f.read(), dtype=hdr.get_data_dtype(), count=int(np.prod(shape)))
+    return SimpleNamespace(header=ext.get_content(), dataobj=data.reshape(shape, order="F"))
 
 
 def schaefer_vertex_labels(dlabel_path):
