@@ -24,12 +24,14 @@ class Atlas:
     group_colors : group -> colour, in legend order. Groups without a
         colour get one from a generic muted palette.
     group_names : group -> display name for legends.
+    group_abbr : group -> short label (e.g. around a chord ring).
     """
 
     name: str
     labels: pd.DataFrame
     group_colors: dict = field(default_factory=dict)
     group_names: dict = field(default_factory=dict)
+    group_abbr: dict = field(default_factory=dict)
 
     def __post_init__(self):
         missing = [g for g in pd.unique(self.labels["network"]) if g not in self.group_colors]
@@ -58,6 +60,9 @@ class Atlas:
     def group_name(self, group):
         return self.group_names.get(group, str(group))
 
+    def group_short(self, group):
+        return self.group_abbr.get(group, str(group))
+
 
 def schaefer_from_centroid_csv(path, name=None):
     """Read a CBIG ``*.Centroid_RAS.csv`` file (e.g. Schaefer2018_400Parcels_7Networks)."""
@@ -81,6 +86,7 @@ def schaefer_from_centroid_csv(path, name=None):
         labels=labels,
         group_colors=dict(C.YEO7_MUTED) if seven else {},
         group_names=dict(C.YEO7_NAMES) if seven else {},
+        group_abbr=dict(C.YEO7_ABBR) if seven else {},
     )
 
 

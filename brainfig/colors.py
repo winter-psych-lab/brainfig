@@ -58,6 +58,15 @@ def categorical(n, skip=0):
     return [CATEGORICAL_MUTED[(skip + i) % len(CATEGORICAL_MUTED)] for i in range(n)]
 
 
+YEO7_ABBR = {
+    "Vis": "VIS",
+    "SomMot": "SMN",
+    "DorsAttn": "DAN",
+    "SalVentAttn": "VAN",
+    "Limbic": "LIM",
+    "Cont": "FPN",
+    "Default": "DMN",
+}
 YEO7_NAMES = {
     "Vis": "Visual",
     "SomMot": "Somatomotor",
