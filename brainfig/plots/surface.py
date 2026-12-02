@@ -55,6 +55,7 @@ def _boundaries(labels, faces):
     return mark
 
 
+@page.legend_switch
 def surface(
     values,
     atlas,
@@ -127,12 +128,12 @@ def surface(
         spans = np.array([[x1 - x0, y1 - y0] for x0, x1, y0, y1 in ext])
         scale = (width - 2 * PAD_MM - GAP_MM * (len(views) - 1)) / spans[:, 0].sum()
         brain_h = spans[:, 1].max() * scale
-        height = PAD_MM + brain_h + BOTTOM_MM
+        height = PAD_MM + brain_h + page.band(BOTTOM_MM)
         fig, size_mm = page.canvas(width, height)
         axes, x = [], PAD_MM
         for (h, view), (x0, x1, y0, y1), (w, hh) in zip(views, ext, spans):
             aw, ah = w * scale, hh * scale
-            ax = _mm_axes(fig, size_mm, x, BOTTOM_MM + (brain_h - ah) / 2, aw, ah)
+            ax = _mm_axes(fig, size_mm, x, page.band(BOTTOM_MM) + (brain_h - ah) / 2, aw, ah)
             ax.set_axis_off()
             ax.set_xlim(x0, x1)
             ax.set_ylim(y0, y1)

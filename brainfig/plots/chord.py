@@ -31,6 +31,8 @@ R_NODE = 1.0  # nodes / edge ends
 R_RING = (1.05, 1.11)  # group band
 R_LABEL = 1.17
 R_HUB_LABEL = 0.95  # hub names just inside the nodes
+MIN_SIDE_MM = 34.0  # smallest circle; below ~40 mm hub labels are left out
+HUB_LABEL_MIN_MM = 40.0
 HEMI_GAP_DEG = 10.0  # gap at top and bottom between hemispheres
 GROUP_GAP = 1.5  # gap between groups, in region slots
 PAD_MM = 1.5
@@ -138,8 +140,11 @@ def _hemisphere_labels(ax):
     ax.text(0.38, 1.27, "R", **kw)
 
 
-def _square_figure(width_mm, bottom_mm=BOTTOM_MM, side_max=66.0):
+def _square_figure(width_mm, bottom_mm=None, side_max=66.0, max_height=None):
+    bottom_mm = layout.band(BOTTOM_MM) if bottom_mm is None else bottom_mm
     side = min(width_mm - 2 * PAD_MM, side_max)
+    if max_height is not None:  # shrink the circle so the whole plot fits
+        side = max(min(side, max_height - PAD_MM - bottom_mm), MIN_SIDE_MM)
     height = PAD_MM + side + bottom_mm
     fig, frame = layout.canvas(width_mm, height)
     x0 = (width_mm - side) / 2
@@ -155,6 +160,7 @@ def _square_figure(width_mm, bottom_mm=BOTTOM_MM, side_max=66.0):
 # ---------------------------------------------------------------- region level
 
 
+@layout.legend_switch
 def chord(
     matrix,
     atlas,
@@ -171,6 +177,7 @@ def chord(
     size_legend=True,
     hub_labels=5,
     width=style.SINGLE,
+    max_height=None,
 ):
     """Circle plot of the non-zero entries of ``matrix``.
 
@@ -183,6 +190,9 @@ def chord(
         the ring already shows the networks
     hub_labels : name the regions with the most edges: a number (default 5,
         ties broken by strength), a list of region indices, or False
+    max_height : total height limit in mm; the circle shrinks to fit (used by
+        ``Figure`` to match the other panels in a row)
+    legends : False drops colorbars and the degree legend (and their space)
     """
     matrix = check_matrix(matrix, atlas)
     if signed is None:
@@ -216,8 +226,10 @@ def chord(
     with style.context():
         n_bars = 2 if signed and (w < 0).any() and (w > 0).any() else 1
         legend_w = 20 * n_bars * bool(colorbar and len(w)) + 17 * bool(size_legend and degree.max() > 0)
-        stack = legend_w > width - 2 * PAD_MM  # too narrow: degree legend on a row of its own
-        fig, ax, size_mm, (left, right) = _square_figure(width, BOTTOM_MM + (7.0 if stack else 0.0))
+        # too narrow: degree legend on a row of its own
+        stack = layout.show_legends() and legend_w > width - 2 * PAD_MM
+        fig, ax, size_mm, (left, right) = _square_figure(width, layout.band(BOTTOM_MM) + (7.0 if stack else 0.0),
+                                                         max_height=max_height)
         _ring(ax, atlas, spans, ring)
         _hemisphere_labels(ax)
         paths = _edge_paths(angles[rows], angles[cols],
@@ -229,7 +241,9 @@ def chord(
         xy = _unit(angles[show]) * R_NODE
         ax.scatter(xy[:, 0], xy[:, 1], s=nsize[show] ** 2, c=ncol[show],
                    edgecolors="white", linewidths=0.2, zorder=3)
-        _label_hubs(ax, atlas, angles, _hub_indices(hub_labels, degree, strength))
+        side_mm = ax.get_position().width * fig.get_figwidth() * 25.4
+        if side_mm >= HUB_LABEL_MIN_MM:
+            _label_hubs(ax, atlas, angles, _hub_indices(hub_labels, degree, strength))
 
         x = right
         if colorbar and len(w):

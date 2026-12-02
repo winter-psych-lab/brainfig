@@ -7,6 +7,7 @@ and then draw into a reserved rectangle of the shared figure, so plot code
 does not need to know whether it is a panel.
 """
 
+import inspect
 from contextlib import contextmanager
 from contextvars import ContextVar
 
@@ -33,6 +34,27 @@ class Measured(Exception):
 
 
 _target = ContextVar("brainfig_target", default=None)
+_legends = ContextVar("brainfig_legends", default=True)
+NO_LEGEND_MM = 1.5  # bottom margin of a plot drawn without legends
+
+
+def show_legends():
+    return _legends.get()
+
+
+def band(mm):
+    """Height of a plot's legend band: ``mm``, or a small margin without legends."""
+    return mm if _legends.get() else NO_LEGEND_MM
+
+
+@contextmanager
+def legends(on=True):
+    """Plots drawn inside skip colorbars and legends when ``on`` is False."""
+    token = _legends.set(bool(on))
+    try:
+        yield
+    finally:
+        _legends.reset(token)
 
 
 def canvas(width_mm, height_mm):
@@ -59,6 +81,19 @@ def text(fig, frame, x, y, s, **kw):
     if not isinstance(frame, Frame):
         frame = Frame(*frame)
     return fig.text((frame.ox + x) / frame.fig_w, (frame.oy + y) / frame.fig_h, s, **kw)
+
+
+def legend_switch(fn):
+    """Give a plot function a ``legends=True`` argument (False: no colorbars,
+    no legends, no space reserved for them)."""
+    import functools
+
+    @functools.wraps(fn)
+    def wrapper(*args, legends=True, **kwargs):
+        with globals()["legends"](legends):
+            return fn(*args, **kwargs)
+
+    return wrapper
 
 
 @contextmanager
@@ -89,8 +124,8 @@ def panel(fn, *args, width=None, **kwargs):
 
 
 LETTER_MM = 3.2  # space above each row for panel letters
-GAP_MM = 3.0  # between panels in a row
-ROW_GAP_MM = 1.5  # between rows (on top of the letter space)
+GAP_MM = 5.0  # between panels in a row
+ROW_GAP_MM = 3.0  # between rows (on top of the letter space)
 
 
 class Figure:
@@ -126,14 +161,13 @@ class Figure:
             return self._fig
         layout = []  # per row: list of (panel, width, height)
         for panels in self.rows:
-            row = []
-            for p, w in zip(panels, self._widths(panels)):
-                with _drawing_into("measure"):
-                    try:
-                        p.call(w)
-                        raise RuntimeError(f"{p.fn.__name__} did not use brainfig.layout.canvas")
-                    except Measured as m:
-                        row.append((p, w, m.h))
+            row = [(p, w, self._measure(p, w)) for p, w in zip(panels, self._widths(panels))]
+            # panels that can shrink (e.g. chord) match the tallest other panel in their row
+            for i, (p, w, h) in enumerate(row):
+                others = [hh for j, (_, _, hh) in enumerate(row) if j != i]
+                if others and h > max(others) and "max_height" in inspect.signature(p.fn).parameters:
+                    p.kwargs.setdefault("max_height", max(others))
+                    row[i] = (p, w, self._measure(p, w))
             layout.append(row)
         heights = [max(h for _, _, h in row) for row in layout]
         letter = LETTER_MM if self.letters else 0
@@ -158,6 +192,15 @@ class Figure:
                 top -= row_h + self.row_gap
         self._fig = fig
         return fig
+
+    @staticmethod
+    def _measure(p, w):
+        with _drawing_into("measure"):
+            try:
+                p.call(w)
+            except Measured as m:
+                return m.h
+        raise RuntimeError(f"{p.fn.__name__} did not use brainfig.layout.canvas")
 
     def save(self, path, **kwargs):
         style.save(self.render(), path, **kwargs)

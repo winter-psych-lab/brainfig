@@ -12,7 +12,8 @@ until it looks right, then frozen:
 | `chord` | frozen (design rounds 1–2) |
 | `matrix` | frozen (design rounds 1–2) |
 | `surface` | frozen (design rounds 1–2) |
-| multi-panel figure | in design |
+| multi-panel `Figure` | frozen (design round 1) |
+| slices, glass brain | next |
 
 ## Connectome
 
@@ -121,6 +122,28 @@ Defaults:
 The surface files are TemplateFlow's `tpl-fsLR` (`*_den-32k_*` surfaces and
 `desc-nomedialwall` masks). The Schaefer labels are CBIG's fsLR-32k `.dlabel.nii`.
 Automatic download comes later.
+
+## Multi-panel figures
+
+```python
+fig = bf.Figure(width=bf.DOUBLE)
+fig.row(bf.panel(bf.connectome, edges, atlas, width=120),
+        bf.panel(bf.chord, edges, atlas, legends=False))
+fig.row(bf.panel(bf.surface, values, atlas, cortex, width=120),
+        bf.panel(bf.matrix, edges, atlas))
+fig.save("figure2.pdf")
+```
+
+- **Layout:** each panel is measured first, then drawn into its own
+  rectangle of one shared figure. Panels are top-aligned within a row and
+  get bold lowercase letters (8 pt). Every plot keeps its print sizes.
+- **Widths:** fixed (`width=` in mm), or the remaining space of a row is
+  shared evenly.
+- **Height matching:** a chord next to a shorter panel shrinks to the same
+  height, down to a 34 mm circle. Below 40 mm it drops its hub labels.
+- **`legends=False`:** works on any plot and removes its colorbars and
+  legends, plus the space they took. Use it to avoid repeating a legend
+  that another panel already shows.
 
 ## Development
 

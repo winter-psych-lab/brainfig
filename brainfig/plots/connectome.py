@@ -185,7 +185,8 @@ def _fit_scale(views, width_mm):
 MAX_SCALE = _fit_scale(("sagittal", "coronal", "axial"), style.ONE_HALF)
 
 
-def _layout(views, width_mm, bottom_mm=BOTTOM_MM, cap_size=True):
+def _layout(views, width_mm, bottom_mm=None, cap_size=True):
+    bottom_mm = layout.band(BOTTOM_MM) if bottom_mm is None else bottom_mm
     """Place views side by side at one common scale, centred.
 
     Returns fig, axes, figure size (mm) and the x-range (mm) the views occupy.
@@ -238,6 +239,8 @@ def _over_white(rgba):
 def _colorbar(fig, size_mm, x, y, cmap, alpha, lo, hi, label, integer=False, mid=None, decimals=None):
     """Thin horizontal colorbar with end values (and an optional middle value)
     and a label underneath."""
+    if not layout.show_legends():
+        return None
     ax = _mm_axes(fig, size_mm, x, y, 16, 1.2)
     t = np.linspace(0, 1, 256)
     rgba = cmap(t)
@@ -266,6 +269,8 @@ def _colorbar(fig, size_mm, x, y, cmap, alpha, lo, hi, label, integer=False, mid
 
 def _size_legend(fig, size_mm, x, y, max_degree):
     """Three example node sizes with their degree, 'Degree' underneath."""
+    if not layout.show_legends():
+        return None
     ax = _mm_axes(fig, size_mm, x, y - 1.0, 16, 3.2)
     ax.set_axis_off()
     ax.set_xlim(0, 16)
@@ -291,6 +296,8 @@ def _legend_rows(n_items, width_mm):
 
 def _network_legend(fig, size_mm, x, top_y, atlas, groups, width_mm):
     """Dot + name grid in the atlas' group order, top edge at ``top_y`` (mm)."""
+    if not layout.show_legends():
+        return None
     present = set(groups)
     items = [g for g in atlas.group_colors if g in present]
     ncol, nrow = _legend_rows(len(items), width_mm)
@@ -311,6 +318,7 @@ def _network_legend(fig, size_mm, x, top_y, atlas, groups, width_mm):
 # ---------------------------------------------------------------- main
 
 
+@layout.legend_switch
 def connectome(
     matrix,
     atlas,
@@ -414,10 +422,10 @@ def connectome(
         scale = min(scale, MAX_SCALE)
     block_w = sum(hi[0] - lo[0] for lo, hi in map(_extent, views)) * scale + VIEW_GAP_MM * (len(views) - 1)
     legend_width = block_w - right_block - 4
-    bottom = BOTTOM_MM
-    if network_legend:
+    bottom = layout.band(BOTTOM_MM)
+    if network_legend and layout.show_legends():
         _, nrow = _legend_rows(len(set(legend_networks)), legend_width)
-        bottom = max(BOTTOM_MM, 3.0 + nrow * LEGEND_ROW_MM)
+        bottom = max(layout.band(BOTTOM_MM), 3.0 + nrow * LEGEND_ROW_MM)
 
     with style.context():
         fig, axes, size_mm, (left, right) = _layout(views, width, bottom, cap_size)

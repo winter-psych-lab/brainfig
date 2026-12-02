@@ -65,7 +65,8 @@ def _label_mm(atlas):
     return max(LABEL_MM, longest * CHAR_MM + 3.0)
 
 
-def _frame(width_mm, side_mm, top_labels, bottom_band=BOTTOM_MM, title_mm=0.0, lab=LABEL_MM):
+def _frame(width_mm, side_mm, top_labels, bottom_band=None, title_mm=0.0, lab=LABEL_MM):
+    bottom_band = page.band(BOTTOM_MM) if bottom_band is None else bottom_band
     """Square axes of ``side_mm``, labels on the left and on top or bottom."""
     height = PAD_MM + title_mm + lab + side_mm + bottom_band
     fig, frame = page.canvas(width_mm, height)
@@ -316,14 +317,14 @@ def _network(matrix, atlas, *, layout, reduce, normalise, width, annotate=True):
         cell = min((width - 2 * PAD_MM - len(panels) * lab - gap * (len(panels) - 1)) / (k * len(panels)), 6.0)
         block = k * cell + lab
         title = 4.5
-        height = PAD_MM + title + k * cell + lab + BOTTOM_MM
+        height = PAD_MM + title + k * cell + lab + page.band(BOTTOM_MM)
         fig, size_mm = page.canvas(width, height)
         x0 = (width - (len(panels) * block + gap * (len(panels) - 1))) / 2
         _, counts_P, counts_N = network_counts(matrix, atlas)
         totals = {"Positive": int(counts_P.sum()), "Negative": int(counts_N.sum())}
         axes = []
         for m, (M, cmap, name) in enumerate(panels):
-            ax = _mm_axes(fig, size_mm, x0 + m * (block + gap) + lab, BOTTOM_MM + lab, k * cell, k * cell)
+            ax = _mm_axes(fig, size_mm, x0 + m * (block + gap) + lab, page.band(BOTTOM_MM) + lab, k * cell, k * cell)
             ax.set_axis_off()
             _equal_axes(ax, k)
             _cells(ax, M, k, cmap, vmax, share, annotate)
@@ -342,6 +343,7 @@ def _network(matrix, atlas, *, layout, reduce, normalise, width, annotate=True):
 # ---------------------------------------------------------------- public
 
 
+@page.legend_switch
 def matrix(matrix, atlas, *, level=None, layout=None, reduce="count", normalise=None, signed=None,
            annotate=True, width=None):
     """Connectivity matrix, networks in the atlas' standard order.
