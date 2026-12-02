@@ -99,3 +99,39 @@ def synthetic_cortex(atlas, n_lat=36, n_lon=72):
 @pytest.fixture
 def cortex_and_labels(atlas):
     return synthetic_cortex(atlas)
+
+
+def synthetic_template():
+    """A 2 mm ellipsoid 'brain' with a T1-like gradient, MNI-like affine."""
+    import nibabel as nib
+    from brainfig.volumes import Template
+
+    shape = (80, 100, 80)
+    affine = np.diag([2.0, 2.0, 2.0, 1.0])
+    affine[:3, 3] = [-80, -118, -64]
+    ijk = np.indices(shape).reshape(3, -1).T
+    xyz = ijk * 2 + affine[:3, 3]
+    r = ((xyz[:, 0] / 68) ** 2 + ((xyz[:, 1] + 18) / 86) ** 2 + ((xyz[:, 2] - 8) / 62) ** 2).reshape(shape)
+    brain = (r <= 1).astype(np.float32)
+    t1 = (np.where(r <= 1, 6000 + 3000 * np.cos(np.sqrt(r) * 9), 0)).astype(np.float32)
+    return Template(nib.Nifti1Image(t1, affine), nib.Nifti1Image(brain, affine)), affine
+
+
+def synthetic_stat(affine, shape=(80, 100, 80)):
+    """Two blobs: z = +6 left frontal, z = -5 right parietal."""
+    import nibabel as nib
+
+    ijk = np.indices(shape).reshape(3, -1).T
+    xyz = (ijk * 2 + affine[:3, 3]).reshape(shape + (3,))
+
+    def blob(c, s):
+        return np.exp(-(((xyz - c) ** 2).sum(-1)) / (2 * s**2))
+
+    z = 6 * blob([-35, 30, 25], 10) - 5 * blob([35, -50, 40], 9)
+    return nib.Nifti1Image(z.astype(np.float32), affine)
+
+
+@pytest.fixture
+def template_and_stat():
+    template, affine = synthetic_template()
+    return template, synthetic_stat(affine)

@@ -18,12 +18,28 @@ LETTER = {"sagittal": "x", "coronal": "y", "axial": "z"}
 MINUS = "−"
 
 
+def nice_ceil(x):
+    """Round up to two significant digits: 21.58 -> 22, 0.873 -> 0.88, 3.42 -> 3.5."""
+    if x <= 0:
+        return x
+    step = 10 ** (np.floor(np.log10(x)) - 1)
+    return float(np.round(np.ceil(x / step - 1e-9) * step, 10))
+
+
 def _limits(data, center, vmin, vmax):
+    """Colour limits; data-driven ends are rounded outward to two significant
+    digits (e.g. +/-21.58 -> +/-22). Limits given by the user stay exact."""
     finite = data[np.isfinite(data)]
     if center is not None:
-        span = np.max(np.abs(finite - center)) if vmax is None else max(abs(vmax - center), abs((vmin or center) - center))
+        if vmax is None and vmin is None:
+            span = nice_ceil(np.max(np.abs(finite - center)))
+        else:
+            span = max(abs((vmax if vmax is not None else center) - center),
+                       abs((vmin if vmin is not None else center) - center))
         return center - span, center + span
-    return (finite.min() if vmin is None else vmin), (finite.max() if vmax is None else vmax)
+    lo = finite.min() if vmin is None else vmin
+    hi = nice_ceil(finite.max()) if vmax is None and finite.max() > 0 else (finite.max() if vmax is None else vmax)
+    return lo, hi
 
 
 def _overlay_rgba(values, cmap, vmin, vmax, threshold, center, background=(1, 1, 1)):
@@ -67,18 +83,13 @@ def _auto_cuts(template, axis, n):
     return [round(template.world(axis, k)) for k in ks]
 
 
-def _t1_rgba(template, axis, k, background):
+def _t1_rgba(template, axis, k):
+    """Soft-grey template slice; skull and everything outside the brain white."""
     t1 = _plane(template.data, axis, k)
     brain = _plane(template.brain, axis, k)
     lo, hi = np.percentile(template.data[template.brain], [2, 99])
-    g = np.clip((t1 - lo) / (hi - lo), 0, 1)
-    if background == "white":
-        g = 0.22 + 0.72 * g  # soft greys; skull and outside the brain stay white
-        bg = 1.0
-    else:
-        g = 0.05 + 0.85 * g
-        bg = 0.0
-    rgb = np.where(brain[..., None], g[..., None] * np.ones(3), bg)
+    g = 0.22 + 0.72 * np.clip((t1 - lo) / (hi - lo), 0, 1)
+    rgb = np.where(brain[..., None], g[..., None] * np.ones(3), 1.0)
     return np.dstack([rgb, np.ones(brain.shape)])
 
 
@@ -96,11 +107,10 @@ def slices(
     vmin=None,
     vmax=None,
     contour=False,
-    background="white",
     colorbar_label="z",
     width=style.DOUBLE,
 ):
-    """A row of template slices with a stat map on top.
+    """A row of template slices (white background) with a stat map on top.
 
     img : NIfTI path or image in MNI space (any resolution / orientation)
     view : "axial", "coronal" or "sagittal"; cuts : coordinates in mm
@@ -108,7 +118,7 @@ def slices(
     threshold : hide values within ``threshold`` of ``center`` (or below it
         when ``center=None``)
     contour : draw cluster outlines instead of filled colour
-    background : "white" (default) or "black"
+    vmin, vmax : colour limits; by default from the data, rounded outward
     """
     data = resample_to(img, template)
     axis = AXES[view]
@@ -121,16 +131,9 @@ def slices(
     sw, sh = w_mm * scale, h_mm * scale
     bottom = layout.band(BOTTOM_MM)
     height = PAD_MM + sh + LABEL_MM + bottom
-    ink = "white" if background == "black" else style.INK
 
     with style.context():
         fig, frame = layout.canvas(width, height)
-        if background == "black":
-            bg_ax = _mm_axes(fig, frame, 0, bottom, width, sh + LABEL_MM + PAD_MM)
-            bg_ax.set_facecolor("black")
-            bg_ax.set_xticks([]), bg_ax.set_yticks([])
-            for s in bg_ax.spines.values():
-                s.set_visible(False)
         axes = []
         for i, c in enumerate(cuts):
             k = template.index(axis, c)
@@ -139,7 +142,7 @@ def slices(
             rest = [a for a in (0, 1, 2) if a != axis]
             ext = (template.world(rest[0], -0.5), template.world(rest[0], template.shape[rest[0]] - 0.5),
                    template.world(rest[1], -0.5), template.world(rest[1], template.shape[rest[1]] - 0.5))
-            ax.imshow(_t1_rgba(template, axis, k, background), origin="lower", extent=ext,
+            ax.imshow(_t1_rgba(template, axis, k), origin="lower", extent=ext,
                       interpolation="bilinear", rasterized=True, zorder=1)
             vals = _plane(np.where(template.brain, data, np.nan), axis, k)
             if contour:
@@ -157,8 +160,7 @@ def slices(
                     ax.contour(X, Y, show.astype(float), levels=[0.5], colors=[C.POSITIVE(0.85)], linewidths=0.5,
                                linestyles="solid")
             else:
-                bg = (0, 0, 0) if background == "black" else (1, 1, 1)
-                ax.imshow(_overlay_rgba(vals, cmap, lo, hi, threshold, center, bg), origin="lower", extent=ext,
+                ax.imshow(_overlay_rgba(vals, cmap, lo, hi, threshold, center), origin="lower", extent=ext,
                           interpolation="bilinear", rasterized=True, zorder=2)
             if view == "sagittal":  # anterior to the left, as in the connectome views
                 ax.set_xlim(x1, x0)
@@ -168,17 +170,41 @@ def slices(
             ax.set_aspect("equal")
             label = f"{LETTER[view]} = {c:g}".replace("-", MINUS)
             layout.text(fig, frame, PAD_MM + i * (sw + GAP_MM) + sw / 2, bottom + LABEL_MM - 0.6, label,
-                        fontsize=5, ha="center", va="top", color=ink if background == "black" else style.INK_MUTED)
+                        fontsize=5, ha="center", va="top", color=style.INK_MUTED)
             axes.append(ax)
         if view in ("axial", "coronal"):
-            kw = dict(fontsize=5, va="top", color=ink if background == "black" else style.INK_MUTED)
+            kw = dict(fontsize=5, va="top", color=style.INK_MUTED)
             layout.text(fig, frame, PAD_MM, bottom + LABEL_MM + sh, "L", ha="left", **kw)
             layout.text(fig, frame, PAD_MM + sw, bottom + LABEL_MM + sh, "R", ha="right", **kw)
-        if not contour:
+        if contour:
+            _outline_key(fig, frame, width - PAD_MM, threshold, center, colorbar_label)
+        else:
             _colorbar(fig, frame, width - PAD_MM - 16, 5.6, _band_cmap(cmap, lo, hi, threshold, center), (1, 1),
                       lo, hi, colorbar_label, mid=None if center is None else f"{center:g}",
                       integer=float(lo).is_integer() and float(hi).is_integer())
     return fig, axes
+
+
+def _outline_key(fig, frame, right, threshold, center, label):
+    """Line key for outline mode, e.g. '— z >= 14   — z <= -14', right-aligned."""
+    if not layout.show_legends():
+        return
+    name = label.split(" (")[0] if label else "value"
+    thr = threshold or 0
+    items = [(C.POSITIVE(0.85), f"{name} \u2265 {center + thr:g}" if center is not None else f"{name} \u2265 {thr:g}")]
+    if center is not None:
+        items.append((C.NEGATIVE(0.85), f"{name} \u2264 {center - thr:g}".replace("-", MINUS)))
+    x = right
+    for color, text in items[::-1]:
+        w = 5.0 + 0.95 * len(text)
+        x -= w
+        ax = _mm_axes(fig, frame, x, 5.0, 4.0, 1.2)
+        ax.set_axis_off()
+        ax.set_xlim(0, 1)
+        ax.set_ylim(0, 1)
+        ax.plot([0, 1], [0.5, 0.5], color=color, lw=0.6, solid_capstyle="butt")
+        layout.text(fig, frame, x + 4.8, 5.6, text, fontsize=5, ha="left", va="center")
+        x -= 2.0
 
 
 def _band_cmap(cmap, lo, hi, threshold, center):
@@ -197,6 +223,46 @@ def _band_cmap(cmap, lo, hi, threshold, center):
 
 # ---------------------------------------------------------------- glass brain
 
+UPSAMPLE = 3  # projections are refined to 1/3 mm before thresholding: smooth cluster edges
+
+
+def _projection(data, template, view, signed):
+    """Projection of ``data`` for one view, refined to 1/UPSAMPLE mm, with its extent."""
+    from scipy.ndimage import zoom
+
+    axis = AXES[view]
+    if signed:
+        mip = signed_mip(data, axis)
+    else:
+        mip = np.nanmax(np.where(np.isfinite(data), data, -np.inf), axis=axis)
+        mip[~np.isfinite(mip)] = np.nan
+    finite = np.isfinite(mip)
+    fine = zoom(np.where(finite, mip, 0.0), UPSAMPLE, order=1)
+    inside = zoom(finite.astype(float), UPSAMPLE, order=1) > 0.5
+    fine[~inside] = np.nan
+    rest = [a for a in (0, 1, 2) if a != axis]
+    ext = [template.world(rest[0], -0.5), template.world(rest[0], template.shape[rest[0]] - 0.5),
+           template.world(rest[1], -0.5), template.world(rest[1], template.shape[rest[1]] - 0.5)]
+    if view == "sagittal":  # horizontal = -y (anterior to the left)
+        ext[0], ext[1] = -ext[0], -ext[1]
+    return fine.T, ext
+
+
+def _ghost(ax, cortex, view):
+    """Very light folded cortex under the projection (both hemispheres)."""
+    from .. import render
+
+    view_dir, up = {"sagittal": ((-1, 0, 0), (0, 0, 1)), "coronal": ((0, -1, 0), (0, 0, 1)),
+                    "axial": ((0, 0, 1), (0, 1, 0))}[view]
+    hemis = ["L"] if view == "sagittal" else ["L", "R"]  # seen from the left, the left hemisphere is in front
+    for h in hemis:
+        mesh = cortex.meshes[h]
+        t = 1 / (1 + np.exp(-cortex.sulc[h] / 2.5))
+        base = np.array(to_rgb("#f1f1f1")) * (1 - t)[:, None] + np.array(to_rgb("#dadada")) * t[:, None]
+        render.render_mpl(mesh, base, view_dir, up, ax=ax, lighting=False)
+    for coll in ax.collections:
+        coll.set_zorder(1.5)
+
 
 @layout.legend_switch
 def glass(
@@ -209,12 +275,18 @@ def glass(
     cmap=None,
     vmin=None,
     vmax=None,
+    mode="fill",
+    cortex=None,
     outline="filled",
     colorbar_label="z",
     width=None,
 ):
-    """Maximum-intensity projections on brain silhouettes (as in ``connectome``).
+    """Glass brain: the strongest voxel along each line of sight, on the
+    connectome's brain silhouettes.
 
+    mode : "fill" (coloured clusters) or "outline" (cluster outlines only)
+    cortex : a ``Cortex`` to draw a faint folded surface under the projection
+    outline : silhouette, "filled" or "line"
     Signed maps keep the sign of the strongest voxel along each line of sight.
     """
     views = [views] if isinstance(views, str) else list(views)
@@ -233,22 +305,34 @@ def glass(
                 ax.add_patch(Polygon(sil, closed=True, fc=C.SILHOUETTE_FILL, ec="#cdcdcd", lw=0.35, zorder=1))
             elif outline == "line":
                 ax.add_patch(Polygon(sil, closed=True, fill=False, ec=C.SILHOUETTE_LINE, lw=0.4, zorder=1))
-            axis = AXES[view]
-            mip = signed_mip(data, axis) if center is not None else np.nanmax(np.where(np.isfinite(data), data, -np.inf), axis=axis)
-            rest = [a for a in (0, 1, 2) if a != axis]
-            ext = [template.world(rest[0], -0.5), template.world(rest[0], template.shape[rest[0]] - 0.5),
-                   template.world(rest[1], -0.5), template.world(rest[1], template.shape[rest[1]] - 0.5)]
-            img2d = mip.T
-            if view == "sagittal":  # horizontal = -y (anterior to the left)
-                ext[0], ext[1] = -ext[0], -ext[1]
-            ax.imshow(_overlay_rgba(img2d, cmap, lo, hi, threshold, center, to_rgb(C.SILHOUETTE_FILL)),
-                      origin="lower", extent=ext,
-                      interpolation="bilinear", rasterized=True, zorder=2)
+            if cortex is not None:
+                xl, yl = ax.get_xlim(), ax.get_ylim()
+                _ghost(ax, cortex, view)
+                ax.set_xlim(xl)
+                ax.set_ylim(yl)
+            proj, ext = _projection(data, template, view, signed=center is not None)
+            if mode == "outline":
+                X = np.linspace(ext[0], ext[1], proj.shape[1])
+                Y = np.linspace(ext[2], ext[3], proj.shape[0])
+                v = np.nan_to_num(proj)
+                thr = threshold or 0
+                levels = [(center + thr, C.POSITIVE(0.85)), (center - thr, C.NEGATIVE(0.85))] if center is not None \
+                    else [(thr, C.POSITIVE(0.85))]
+                for level, color in levels:
+                    ax.contour(X, Y, v, levels=[level], colors=[color], linewidths=0.55, linestyles="solid",
+                               zorder=2)
+            else:
+                ax.imshow(_overlay_rgba(proj, cmap, lo, hi, threshold, center, to_rgb(C.SILHOUETTE_FILL)),
+                          origin="lower", extent=ext, interpolation="bilinear", rasterized=True, zorder=2)
             if view in ("axial", "coronal"):
                 (x0, y1), x1 = (sil[:, 0].min(), sil[:, 1].max()), sil[:, 0].max()
                 kw = dict(fontsize=5, color=style.INK_MUTED, va="top")
                 ax.text(x0, y1, "L", ha="left", **kw)
                 ax.text(x1, y1, "R", ha="right", **kw)
-        _colorbar(fig, frame, right - 16, 5.6, _band_cmap(cmap, lo, hi, threshold, center), (1, 1), lo, hi,
-                  colorbar_label, mid=None if center is None else f"{center:g}")
+        if mode == "outline":
+            _outline_key(fig, frame, right, threshold, center, colorbar_label)
+        else:
+            _colorbar(fig, frame, right - 16, 5.6, _band_cmap(cmap, lo, hi, threshold, center), (1, 1), lo, hi,
+                      colorbar_label, mid=None if center is None else f"{center:g}",
+                      integer=float(lo).is_integer() and float(hi).is_integer())
     return fig, axes

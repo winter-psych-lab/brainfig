@@ -2,9 +2,11 @@
 
 from .atlases import Atlas, schaefer_from_centroid_csv
 from .layout import Figure, panel
+from .volumes import Template
 from .plots.chord import chord
 from .plots.connectome import connectome
 from .plots.matrix import matrix
+from .plots.slices import glass, slices
 from .plots.surface import Cortex, surface
 from .style import DOUBLE, ONE_HALF, SINGLE, context, save
 
@@ -16,6 +18,9 @@ __all__ = [
     "matrix",
     "surface",
     "Cortex",
+    "slices",
+    "glass",
+    "Template",
     "Figure",
     "panel",
     "context",

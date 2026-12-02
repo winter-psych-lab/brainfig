@@ -1,4 +1,6 @@
-"""Slices and glass brain, round 1, on the HCP working-memory group z-map."""
+"""Slices and glass brain, round 1, on the HCP working-memory group z-map.
+
+The black background (B) was removed after this round."""
 
 import time
 from pathlib import Path
@@ -21,7 +23,6 @@ Z = dict(threshold=8, colorbar_label="z (2-back − 0-back)")
 
 PANELS = {
     "A_axial_white": (slices, dict(Z, view="axial", width=DOUBLE)),
-    "B_axial_black": (slices, dict(Z, view="axial", background="black", width=DOUBLE)),
     "C_coronal_contours": (slices, dict(Z, view="coronal", contour=True, width=DOUBLE)),
     "D_sagittal_5": (slices, dict(Z, view="sagittal", n=5, cuts=[-48, -30, -4, 30, 48], width=ONE_HALF)),
     "E_glass_filled": (glass, dict(Z, threshold=14, width=ONE_HALF)),  # projections pile up: stricter

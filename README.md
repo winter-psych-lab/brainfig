@@ -13,7 +13,8 @@ until it looks right, then frozen:
 | `matrix` | frozen (design rounds 1–2) |
 | `surface` | frozen (design rounds 1–2) |
 | multi-panel `Figure` | frozen (design round 1) |
-| slices, glass brain | next |
+| `slices` | frozen (design round 1) |
+| `glass` | in design (round 2) |
 
 ## Connectome
 
@@ -144,6 +145,32 @@ fig.save("figure2.pdf")
 - **`legends=False`:** works on any plot and removes its colorbars and
   legends, plus the space they took. Use it to avoid repeating a legend
   that another panel already shows.
+
+## Slices
+
+A row of template slices with a voxel-wise stat map on top.
+
+```python
+template = bf.Template.from_folder("mni/")             # MNI152NLin2009cAsym 1 mm
+fig, axes = bf.slices("zstat.nii.gz", template, threshold=3.1)             # 7 axial slices
+fig, axes = bf.slices("zstat.nii.gz", template, view="coronal", contour=True)
+fig, axes = bf.slices("zstat.nii.gz", template, view="sagittal", cuts=[-40, -4, 40])
+```
+
+Defaults:
+
+- **Resampling:** any MNI-space image is resampled smoothly onto the 1 mm
+  template, so it never looks blocky, and cropped to the brain (no skull).
+- **Display:** a soft-grey template on white, with the coordinate under
+  each slice.
+- **Colours:** house blue–white–red centred at 0, with a greyed threshold
+  band in the colorbar; `center=None` gives one-sided maps on the red
+  ramp. Colorbar ends are rounded outward to two digits (±21.58 → ±22).
+- **Outlines:** `contour=True` draws cluster outlines with a small line key
+  instead of filled colour.
+
+The template files are TemplateFlow's `tpl-MNI152NLin2009cAsym`
+(`res-01_T1w` and `res-01_desc-brain_mask`).
 
 ## Development
 
