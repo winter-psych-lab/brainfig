@@ -135,3 +135,16 @@ def synthetic_stat(affine, shape=(80, 100, 80)):
 def template_and_stat():
     template, affine = synthetic_template()
     return template, synthetic_stat(affine)
+
+
+def pytest_collection_modifyitems(config, items):
+    """Reference images depend on the FreeType build behind matplotlib (pip wheels
+    bundle 2.6, conda uses the system's), so pixel comparisons only run where the
+    baselines were made. Set BRAINFIG_SKIP_IMAGE_COMPARE=1 elsewhere (e.g. CI)."""
+    import os
+
+    if os.environ.get("BRAINFIG_SKIP_IMAGE_COMPARE") == "1":
+        skip = pytest.mark.skip(reason="reference images are compared on the development machine only")
+        for item in items:
+            if "appearance_matches_baseline" in item.name:
+                item.add_marker(skip)

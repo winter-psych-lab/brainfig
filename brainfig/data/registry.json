@@ -1,4 +1,12 @@
 {
+ "demo/hcp_wm_2bk-0bk_zstat.nii.gz": {
+  "url": "https://neurovault.org/media/images/457/tfMRI_WM_2BK-0BK_zstat1.nii.gz",
+  "sha256": "4b57fab006880bd96e7a07800a9bfeb11bf5ca62c5f2e7642722f56867603d67"
+ },
+ "demo/schaefer_400_mean_connectivity_matrix.csv": {
+  "url": "https://raw.githubusercontent.com/MICA-MNI/BrainSpace/master/brainspace/datasets/matrices/main_group/schaefer_400_mean_connectivity_matrix.csv",
+  "sha256": "ec63e436c62e0aa6fcb620f9d057ec12ac57286f3f2342b1ea550f55f52b5ba3"
+ },
  "fsaverage/tpl-fsaverage_hemi-L_den-164k_atlas-Desikan2006_seg-aparc_desc-curated_dseg.label.gii": {
   "url": "https://templateflow.s3.amazonaws.com/tpl-fsaverage/tpl-fsaverage_hemi-L_den-164k_atlas-Desikan2006_seg-aparc_desc-curated_dseg.label.gii",
   "sha256": "eaf4e110cb78cff696d708f281c2b322f6db06c1e2f3f29ca36b19ca8eccc6e3"

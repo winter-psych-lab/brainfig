@@ -1,0 +1,9 @@
+.bf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; }
+.bf-card { display: flex; flex-direction: column; gap: .4rem; padding: .6rem; border: 1px solid #e3e3e3;
+           border-radius: 6px; background: #fff; color: inherit; }
+.bf-card:hover { border-color: #c65a43; }
+.bf-card img { width: 100%; height: 9rem; object-fit: contain; }
+.bf-card span { font-size: .75rem; font-weight: 600; }
+.md-typeset img { background: #fff; }
+:root { --md-typeset-a-color: #8e1f1d; --md-accent-fg-color: #c65a43; }
+.bf-card span { color: #262626; }

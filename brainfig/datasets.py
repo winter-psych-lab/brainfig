@@ -49,7 +49,9 @@ def schaefer(n=400, networks=7):
     dlabel = fetch(f"schaefer/{stem}.dlabel.nii")
     a.surface_labels = schaefer_vertex_labels(dlabel)
     if networks == 17:
-        table = nib.load(dlabel).header.get_axis(0).label[0]
+        from .surfaces import load_cifti
+
+        table = load_cifti(dlabel).header.get_axis(0).label[0]
         colors = {}
         for k, (name, rgba) in sorted(table.items()):
             if k > 0:
@@ -208,7 +210,9 @@ def glasser():
     order = sorted(net_rgb, key=lambda n: net_rgb[n][0])
     canonical = {n.lower(): n for n in order}  # the two files differ in case ("Dorsal-Attention")
     key["NETWORK"] = [canonical.get(n.lower(), n) for n in key["NETWORK"]]
-    img = nib.load(fetch("glasser/CortexSubcortex_ColeAnticevic_NetPartition_wSubcorGSR_parcels_LR.dlabel.nii"))
+    from .surfaces import load_cifti
+
+    img = load_cifti(fetch("glasser/CortexSubcortex_ColeAnticevic_NetPartition_wSubcorGSR_parcels_LR.dlabel.nii"))
     data = np.asarray(img.dataobj)[0].astype(int)
     surface_labels = {}
     for nm, slc, bm in img.header.get_axis(1).iter_structures():
@@ -297,3 +301,31 @@ def template():
     fetch(f"mni/{TEMPLATE}")
     fetch(f"mni/{MASK}")
     return Template.from_folder(cache_dir() / "mni")
+
+
+# ---------------------------------------------------------------- demo data
+
+
+def demo_connectivity():
+    """HCP group-average functional connectivity on Schaefer-400 (7 networks),
+    400 x 400, diagonal set to 0 (from BrainSpace)."""
+    m = np.loadtxt(fetch("demo/schaefer_400_mean_connectivity_matrix.csv"), delimiter=",")
+    np.fill_diagonal(m, 0)
+    return m
+
+
+def demo_edges(top=150):
+    """A CPM-like result on Schaefer-400: each region's strongest positive and
+    negative connection, then the ``top // 2`` strongest of each sign."""
+    from .plots.connectome import select_edges
+
+    fc = demo_connectivity()
+    r, c, w = select_edges(fc, per_node=1, top=top, signed=True)
+    out = np.zeros_like(fc)
+    out[r, c] = out[c, r] = w
+    return out
+
+
+def demo_stat_map():
+    """HCP working memory group z-map, 2-back minus 0-back (NeuroVault image 3190)."""
+    return fetch("demo/hcp_wm_2bk-0bk_zstat.nii.gz")

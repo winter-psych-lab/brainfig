@@ -60,6 +60,13 @@ for k in (1, 2, 3, 4):
         name = f"Tian_Subcortex_S{k}_3T_{suffix}"
         SOURCES[f"tian/{name}"] = f"{TIAN}/{name}"
 
+# Demo data for the examples and the gallery
+SOURCES["demo/schaefer_400_mean_connectivity_matrix.csv"] = (
+    "https://raw.githubusercontent.com/MICA-MNI/BrainSpace/master/brainspace/datasets/matrices/main_group/"
+    "schaefer_400_mean_connectivity_matrix.csv")  # HCP group-average functional connectivity (BrainSpace, BSD)
+SOURCES["demo/hcp_wm_2bk-0bk_zstat.nii.gz"] = (
+    "https://neurovault.org/media/images/457/tfMRI_WM_2BK-0BK_zstat1.nii.gz")  # NeuroVault image 3190 (CC0)
+
 
 def main():
     out = Path(__file__).parents[1] / "brainfig" / "data" / "registry.json"

@@ -1,0 +1,50 @@
+site_name: brainfig
+site_description: Publication-quality brain plots with minimal code
+site_url: https://winter-psych-lab.github.io/brainfig/
+repo_url: https://github.com/winter-psych-lab/brainfig
+repo_name: winter-psych-lab/brainfig
+docs_dir: docs
+exclude_docs: |
+  build.py
+theme:
+  name: material
+  font:
+    text: Lato
+    code: IBM Plex Mono
+  palette:
+    - scheme: default
+      primary: white
+      accent: red
+  features:
+    - navigation.sections
+    - content.code.copy
+extra_css:
+  - assets/gallery.css
+markdown_extensions:
+  - tables
+  - admonition
+  - attr_list
+  - md_in_html
+  - pymdownx.highlight
+  - pymdownx.superfences
+nav:
+  - Home: index.md
+  - Gallery:
+      - gallery/index.md
+      - Connectome: gallery/01_connectome.md
+      - Chord plot: gallery/02_chord.md
+      - Chord, network level: gallery/03_chord_networks.md
+      - Network edge counts: gallery/04_matrix_counts.md
+      - Positive minus negative: gallery/05_matrix_difference.md
+      - Connectivity matrix: gallery/06_matrix_dense.md
+      - Surface map: gallery/07_surface.md
+      - Thresholded surface: gallery/08_surface_threshold.md
+      - Slices: gallery/09_slices.md
+      - Slices with outlines: gallery/10_slices_outlines.md
+      - Glass brain: gallery/11_glass.md
+      - Other atlases: gallery/12_atlases.md
+      - Cortex and subcortex: gallery/13_cortex_and_subcortex.md
+      - A complete figure: gallery/14_figure.md
+  - Atlases and data: atlases.md
+  - Design: design.md
+  - API: api.md
