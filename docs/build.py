@@ -6,9 +6,11 @@ gallery and API pages. Then `mkdocs build` turns docs/ into the site.
 
 import ast
 import inspect
+import os
 import runpy
 import sys
 import time
+import traceback
 from pathlib import Path
 
 import matplotlib
@@ -38,11 +40,16 @@ def split_docstring(path):
 
 def build_gallery():
     IMAGES.mkdir(parents=True, exist_ok=True)
-    cards = []
+    cards, failed = [], []
     for path in sorted(EXAMPLES.glob("*.py")):
         title, text, code = split_docstring(path)
         t = time.time()
-        ns = runpy.run_path(str(path), run_name="__main__")
+        try:
+            ns = runpy.run_path(str(path), run_name="__main__")
+        except Exception:
+            failed.append(path.name)
+            report_failure(path, traceback.format_exc())
+            continue
         fig = ns["fig"]
         png = IMAGES / f"{path.stem}.png"
         bf.save(fig, png, dpi=300)
@@ -55,10 +62,32 @@ def build_gallery():
             f"```python\n{code}```\n")
         cards.append(f'<a class="bf-card" href="{path.stem}/"><img src="images/{path.stem}.png" alt="{title}">'
                      f'<span>{title}</span></a>')
+    if failed:
+        raise SystemExit(f"{len(failed)} example(s) failed: {', '.join(failed)}")
     (GALLERY / "index.md").write_text(
         "# Gallery\n\nEvery figure below is made by the script on its page, with the package defaults. "
         "Click a figure for its code. Data are downloaded on first use.\n\n"
         '<div class="bf-grid">\n' + "\n".join(cards) + "\n</div>\n")
+
+
+def report_failure(path, tb):
+    """Print the traceback; on GitHub Actions also as an annotation, which is
+    readable on the run page (and via the API) without admin rights."""
+    print(tb, file=sys.stderr)
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        msg = tb.strip().replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+        print(f"::error file=examples/{path.name},title={path.name} failed::{msg}")
+
+
+def print_versions():
+    import matplotlib
+    import nibabel
+    import numpy
+    import pandas
+    import scipy
+
+    print(f"python {sys.version.split()[0]} numpy {numpy.__version__} scipy {scipy.__version__} "
+          f"matplotlib {matplotlib.__version__} pandas {pandas.__version__} nibabel {nibabel.__version__}")
 
 
 API = [
@@ -85,6 +114,7 @@ def build_api():
 
 
 if __name__ == "__main__":
+    print_versions()
     build_api()
     if "--api-only" not in sys.argv:
         build_gallery()
