@@ -42,7 +42,7 @@ def test_cortex_is_drawn_under_the_clusters(template_and_stat, atlas, cortex_and
 
 def test_outline_mode_has_a_line_key(template_and_stat):
     template, stat = template_and_stat
-    fig, _ = bf.glass(stat, template, threshold=2, mode="outline")
+    fig, _ = bf.glass(stat, template, threshold=2, mode="outline", cortex=None)
     texts = [t.get_text() for t in fig.texts]
     assert "z ≥ 2" in texts and "z ≤ −2" in texts
 

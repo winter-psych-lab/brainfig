@@ -1,0 +1,202 @@
+{
+ "fslr/tpl-fsLR_den-32k_hemi-L_inflated.surf.gii": {
+  "url": "https://templateflow.s3.amazonaws.com/tpl-fsLR/tpl-fsLR_den-32k_hemi-L_inflated.surf.gii",
+  "sha256": "1672da09e4eb112883fe76fe36e8167340e3dbcb9ba28d1f7b83b55acace635a"
+ },
+ "fslr/tpl-fsLR_den-32k_hemi-L_midthickness.surf.gii": {
+  "url": "https://templateflow.s3.amazonaws.com/tpl-fsLR/tpl-fsLR_den-32k_hemi-L_midthickness.surf.gii",
+  "sha256": "036a8b6c84fa4b581b7ad7b36d99190b57ad6755c9d7ef7adc3e9ffc6448f1af"
+ },
+ "fslr/tpl-fsLR_den-32k_hemi-L_veryinflated.surf.gii": {
+  "url": "https://templateflow.s3.amazonaws.com/tpl-fsLR/tpl-fsLR_den-32k_hemi-L_veryinflated.surf.gii",
+  "sha256": "8639333cc2823bdbb5b405764699a4344a3752e17ba43f8302370ee163864c6f"
+ },
+ "fslr/tpl-fsLR_den-32k_hemi-R_inflated.surf.gii": {
+  "url": "https://templateflow.s3.amazonaws.com/tpl-fsLR/tpl-fsLR_den-32k_hemi-R_inflated.surf.gii",
+  "sha256": "8237f4e759e88a64059dddc621104f318abd0346c45c1f7d5a88025862e104c7"
+ },
+ "fslr/tpl-fsLR_den-32k_hemi-R_midthickness.surf.gii": {
+  "url": "https://templateflow.s3.amazonaws.com/tpl-fsLR/tpl-fsLR_den-32k_hemi-R_midthickness.surf.gii",
+  "sha256": "9d2cef05096c433b134870456abebe7ff201cdda60ce5741d7b794018eeccda7"
+ },
+ "fslr/tpl-fsLR_den-32k_hemi-R_veryinflated.surf.gii": {
+  "url": "https://templateflow.s3.amazonaws.com/tpl-fsLR/tpl-fsLR_den-32k_hemi-R_veryinflated.surf.gii",
+  "sha256": "57d574b8cb70228564fd18772d7687b5213234648577db71c42482e90c4cb3c7"
+ },
+ "fslr/tpl-fsLR_hemi-L_den-32k_desc-nomedialwall_dparc.label.gii": {
+  "url": "https://templateflow.s3.amazonaws.com/tpl-fsLR/tpl-fsLR_hemi-L_den-32k_desc-nomedialwall_dparc.label.gii",
+  "sha256": "4ac9199dab151ccdc2a35bdddb5bac4f4907da7dfebd90807c09b82e2eb9d512"
+ },
+ "fslr/tpl-fsLR_hemi-R_den-32k_desc-nomedialwall_dparc.label.gii": {
+  "url": "https://templateflow.s3.amazonaws.com/tpl-fsLR/tpl-fsLR_hemi-R_den-32k_desc-nomedialwall_dparc.label.gii",
+  "sha256": "698f46b399f5a89829f83cc697e32dc8841031fbf31ffef75aaaa0c4a16c3015"
+ },
+ "mni/tpl-MNI152NLin2009cAsym_res-01_T1w.nii.gz": {
+  "url": "https://templateflow.s3.amazonaws.com/tpl-MNI152NLin2009cAsym/tpl-MNI152NLin2009cAsym_res-01_T1w.nii.gz",
+  "sha256": "1f27aabea9f7183dc0c69dafa71e1787b921ca778d655d9c1bf302b273d5627a"
+ },
+ "mni/tpl-MNI152NLin2009cAsym_res-01_desc-brain_mask.nii.gz": {
+  "url": "https://templateflow.s3.amazonaws.com/tpl-MNI152NLin2009cAsym/tpl-MNI152NLin2009cAsym_res-01_desc-brain_mask.nii.gz",
+  "sha256": "e40bb1816736504d4c25abc243c1c8503df1d308f64c048318aa4b829e09a7ae"
+ },
+ "schaefer/Schaefer2018_1000Parcels_17Networks_order.dlabel.nii": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_1000Parcels_17Networks_order.dlabel.nii",
+  "sha256": "48754303cebbb358285681e53217a5e53f3f08e192542834cf2da61e3e1ccbd8"
+ },
+ "schaefer/Schaefer2018_1000Parcels_17Networks_order_FSLMNI152_1mm.Centroid_RAS.csv": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_1000Parcels_17Networks_order_FSLMNI152_1mm.Centroid_RAS.csv",
+  "sha256": "e102834e11bce6dd946cc32880741dafec73fc3cb2db1132c9b8834d401b401c"
+ },
+ "schaefer/Schaefer2018_1000Parcels_7Networks_order.dlabel.nii": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_1000Parcels_7Networks_order.dlabel.nii",
+  "sha256": "8ab538bf88b4c3226fd95cee06cf76af7a8c55f6fd4a28d7540cd34353fb86ab"
+ },
+ "schaefer/Schaefer2018_1000Parcels_7Networks_order_FSLMNI152_1mm.Centroid_RAS.csv": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_1000Parcels_7Networks_order_FSLMNI152_1mm.Centroid_RAS.csv",
+  "sha256": "27af9e907062529af4dcc6a2bbe809866798adeb8f680b892b0f924ee5deed14"
+ },
+ "schaefer/Schaefer2018_100Parcels_17Networks_order.dlabel.nii": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_100Parcels_17Networks_order.dlabel.nii",
+  "sha256": "ab6df420aff6875f0b0a5ad7ce1acbb93fda862ccceac8afcf7c926a0c664f6a"
+ },
+ "schaefer/Schaefer2018_100Parcels_17Networks_order_FSLMNI152_1mm.Centroid_RAS.csv": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_100Parcels_17Networks_order_FSLMNI152_1mm.Centroid_RAS.csv",
+  "sha256": "84367d4bb3e635bbf7328c8f1398b0caadbf6896e36b05065c746186a8d72bfc"
+ },
+ "schaefer/Schaefer2018_100Parcels_7Networks_order.dlabel.nii": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_100Parcels_7Networks_order.dlabel.nii",
+  "sha256": "8b25c527d3d507bdc2d74c6cca57ceca9edc2eb210cbc980a7238db42ed1cae6"
+ },
+ "schaefer/Schaefer2018_100Parcels_7Networks_order_FSLMNI152_1mm.Centroid_RAS.csv": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_100Parcels_7Networks_order_FSLMNI152_1mm.Centroid_RAS.csv",
+  "sha256": "d2814735c4bb3bcea2d9786b68aac48012a997a8f4856fe56ddff9cc13796a53"
+ },
+ "schaefer/Schaefer2018_200Parcels_17Networks_order.dlabel.nii": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_200Parcels_17Networks_order.dlabel.nii",
+  "sha256": "033e0cb8a3c74ab2d50a57db8561a49e2642c8f41940343a68ba21c45fa3b82e"
+ },
+ "schaefer/Schaefer2018_200Parcels_17Networks_order_FSLMNI152_1mm.Centroid_RAS.csv": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_200Parcels_17Networks_order_FSLMNI152_1mm.Centroid_RAS.csv",
+  "sha256": "23cd1a281ff9f59128e43105a1e3ac74fdc99151322045f819a1ff6b4e5266a8"
+ },
+ "schaefer/Schaefer2018_200Parcels_7Networks_order.dlabel.nii": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_200Parcels_7Networks_order.dlabel.nii",
+  "sha256": "ee38efed8c63ae2a0d8f8f31c21e8e2dded4bd0d4c2cd235e77a21c22e4f7918"
+ },
+ "schaefer/Schaefer2018_200Parcels_7Networks_order_FSLMNI152_1mm.Centroid_RAS.csv": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_200Parcels_7Networks_order_FSLMNI152_1mm.Centroid_RAS.csv",
+  "sha256": "3e3203c22db0e3dbecedecd07b091252a7b04d21d2e11498d6926a31cb954e1a"
+ },
+ "schaefer/Schaefer2018_300Parcels_17Networks_order.dlabel.nii": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_300Parcels_17Networks_order.dlabel.nii",
+  "sha256": "c1291085ffc684fb5d3dec1dbd8651779de6a92ee08bab4a3586480992564215"
+ },
+ "schaefer/Schaefer2018_300Parcels_17Networks_order_FSLMNI152_1mm.Centroid_RAS.csv": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_300Parcels_17Networks_order_FSLMNI152_1mm.Centroid_RAS.csv",
+  "sha256": "11fb2aa6e829d03206e34ff39974fccba840ec35f1d0d4999c4455e53aee02b8"
+ },
+ "schaefer/Schaefer2018_300Parcels_7Networks_order.dlabel.nii": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_300Parcels_7Networks_order.dlabel.nii",
+  "sha256": "447d3671711417f4ebf7b2f2d8c78081c58241d99969af14ecdad4df7fd5d9a0"
+ },
+ "schaefer/Schaefer2018_300Parcels_7Networks_order_FSLMNI152_1mm.Centroid_RAS.csv": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_300Parcels_7Networks_order_FSLMNI152_1mm.Centroid_RAS.csv",
+  "sha256": "2e90790e0b665ef35c1cf7b1c13739313f0da8fc4d65d9188785732ca9e93e3f"
+ },
+ "schaefer/Schaefer2018_400Parcels_17Networks_order.dlabel.nii": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_400Parcels_17Networks_order.dlabel.nii",
+  "sha256": "0a5c9eb5e408f1570eae3a846c9e5bb664378b0fa5b96b889b8200d15497f78c"
+ },
+ "schaefer/Schaefer2018_400Parcels_17Networks_order_FSLMNI152_1mm.Centroid_RAS.csv": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_400Parcels_17Networks_order_FSLMNI152_1mm.Centroid_RAS.csv",
+  "sha256": "34133976b5337c522cc5a1a77b1b82787e0e972eacde3a8a86b03cd0edeee2a9"
+ },
+ "schaefer/Schaefer2018_400Parcels_7Networks_order.dlabel.nii": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_400Parcels_7Networks_order.dlabel.nii",
+  "sha256": "a567348a2ac3fb344eead6ae1768f889ebb98327985db67b9493476cd3d390d0"
+ },
+ "schaefer/Schaefer2018_400Parcels_7Networks_order_FSLMNI152_1mm.Centroid_RAS.csv": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_400Parcels_7Networks_order_FSLMNI152_1mm.Centroid_RAS.csv",
+  "sha256": "b8ef22849c62d4c198fe61dee327f82e302ca24f7e83c74e49c5f4f100cdd81d"
+ },
+ "schaefer/Schaefer2018_500Parcels_17Networks_order.dlabel.nii": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_500Parcels_17Networks_order.dlabel.nii",
+  "sha256": "0c9cc8b561ea4540e43084b559c74ee195512bf18837c39e2261a86e7cba61ea"
+ },
+ "schaefer/Schaefer2018_500Parcels_17Networks_order_FSLMNI152_1mm.Centroid_RAS.csv": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_500Parcels_17Networks_order_FSLMNI152_1mm.Centroid_RAS.csv",
+  "sha256": "90d238c759f1f4ec9ab400b4c47f55d2fa16aa816a61aa666811c79cd061070c"
+ },
+ "schaefer/Schaefer2018_500Parcels_7Networks_order.dlabel.nii": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_500Parcels_7Networks_order.dlabel.nii",
+  "sha256": "10651ba2f39de840cd5aef5dfdfad335c8b36d4d0f32a23d9636e4abb20fc3fe"
+ },
+ "schaefer/Schaefer2018_500Parcels_7Networks_order_FSLMNI152_1mm.Centroid_RAS.csv": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_500Parcels_7Networks_order_FSLMNI152_1mm.Centroid_RAS.csv",
+  "sha256": "37a1b6f334b2675b1fc65bd94ef9f06a57fb9290d8498aae5377a4fba3dd6ad3"
+ },
+ "schaefer/Schaefer2018_600Parcels_17Networks_order.dlabel.nii": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_600Parcels_17Networks_order.dlabel.nii",
+  "sha256": "30aaf9a006482fb6a420a9d20f4442ad5dd42502c461b9500f79fd624cebc334"
+ },
+ "schaefer/Schaefer2018_600Parcels_17Networks_order_FSLMNI152_1mm.Centroid_RAS.csv": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_600Parcels_17Networks_order_FSLMNI152_1mm.Centroid_RAS.csv",
+  "sha256": "63031ce29b62cc110d057c8ed404f82b2c811cd153fd87c95d9acf7dd5aac592"
+ },
+ "schaefer/Schaefer2018_600Parcels_7Networks_order.dlabel.nii": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_600Parcels_7Networks_order.dlabel.nii",
+  "sha256": "123883261d853c8c4ff76a208aada75cc701b2c35683373983031e9b2daba1a0"
+ },
+ "schaefer/Schaefer2018_600Parcels_7Networks_order_FSLMNI152_1mm.Centroid_RAS.csv": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_600Parcels_7Networks_order_FSLMNI152_1mm.Centroid_RAS.csv",
+  "sha256": "5c686be5f5e4dd59e271d8ad2e82e75c9de977ef47d275bfae48241fd4d09e80"
+ },
+ "schaefer/Schaefer2018_700Parcels_17Networks_order.dlabel.nii": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_700Parcels_17Networks_order.dlabel.nii",
+  "sha256": "e4e87bfa381a17d397659d0d556aa5b1b2cfceca91cca1aef8f79b191ac81fe2"
+ },
+ "schaefer/Schaefer2018_700Parcels_17Networks_order_FSLMNI152_1mm.Centroid_RAS.csv": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_700Parcels_17Networks_order_FSLMNI152_1mm.Centroid_RAS.csv",
+  "sha256": "4d01f5633935122ab89518410d4d25491966037888eff25d05cab0716c6882a4"
+ },
+ "schaefer/Schaefer2018_700Parcels_7Networks_order.dlabel.nii": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_700Parcels_7Networks_order.dlabel.nii",
+  "sha256": "a5b36531c1a34de6fa3e77fc57490f73334500828f8ce5b39f35cf9cd433d4ca"
+ },
+ "schaefer/Schaefer2018_700Parcels_7Networks_order_FSLMNI152_1mm.Centroid_RAS.csv": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_700Parcels_7Networks_order_FSLMNI152_1mm.Centroid_RAS.csv",
+  "sha256": "14ae080ef2243c2be82d88b489441e4e7d26e4da7a3fef7dd5585b749d1ee55b"
+ },
+ "schaefer/Schaefer2018_800Parcels_17Networks_order.dlabel.nii": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_800Parcels_17Networks_order.dlabel.nii",
+  "sha256": "69ee820eccdbd4eb9568e8f210b0fd04c0c643c27ac8b9b8aabd8087a283baed"
+ },
+ "schaefer/Schaefer2018_800Parcels_17Networks_order_FSLMNI152_1mm.Centroid_RAS.csv": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_800Parcels_17Networks_order_FSLMNI152_1mm.Centroid_RAS.csv",
+  "sha256": "b87dc9d1832c24c3c9ec2c3e9860aa646f5f9902e2a5e842492e026fe8cd8b57"
+ },
+ "schaefer/Schaefer2018_800Parcels_7Networks_order.dlabel.nii": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_800Parcels_7Networks_order.dlabel.nii",
+  "sha256": "f2e89b22aea279ae8ccc9a4dcb67f73a6d6f67c6a48e8db01a748fedc7b63000"
+ },
+ "schaefer/Schaefer2018_800Parcels_7Networks_order_FSLMNI152_1mm.Centroid_RAS.csv": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_800Parcels_7Networks_order_FSLMNI152_1mm.Centroid_RAS.csv",
+  "sha256": "2ce7e6a87a7a7b79637b438d0ad70f12d35de3241586049f922adec962f668fc"
+ },
+ "schaefer/Schaefer2018_900Parcels_17Networks_order.dlabel.nii": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_900Parcels_17Networks_order.dlabel.nii",
+  "sha256": "6c496895cdbd6b4514096c2dbb54268533fb9d2f51c5bdf461ba5642af5fe4c4"
+ },
+ "schaefer/Schaefer2018_900Parcels_17Networks_order_FSLMNI152_1mm.Centroid_RAS.csv": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_900Parcels_17Networks_order_FSLMNI152_1mm.Centroid_RAS.csv",
+  "sha256": "198adc3512b36d3c3a7206494461585753b7a0dd26f211aaf9dca87b9463161f"
+ },
+ "schaefer/Schaefer2018_900Parcels_7Networks_order.dlabel.nii": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_900Parcels_7Networks_order.dlabel.nii",
+  "sha256": "949f0ba21dc9cc95383576897e4b30f7de8ff67444fa94716018116acf1d77f3"
+ },
+ "schaefer/Schaefer2018_900Parcels_7Networks_order_FSLMNI152_1mm.Centroid_RAS.csv": {
+  "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_900Parcels_7Networks_order_FSLMNI152_1mm.Centroid_RAS.csv",
+  "sha256": "235c65538c0ba56dea298f44ade49acd25c7e3e3062bb7e37f194befb3079b61"
+ }
+}

@@ -96,7 +96,7 @@ def _t1_rgba(template, axis, k):
 @layout.legend_switch
 def slices(
     img,
-    template,
+    template=None,
     *,
     view="axial",
     cuts=None,
@@ -120,6 +120,9 @@ def slices(
     contour : draw cluster outlines instead of filled colour
     vmin, vmax : colour limits; by default from the data, rounded outward
     """
+    from ..datasets import template as default_template
+
+    template = template if template is not None else default_template()
     data = resample_to(img, template)
     axis = AXES[view]
     cuts = list(cuts) if cuts is not None else _auto_cuts(template, axis, n)
@@ -267,7 +270,7 @@ def _ghost(ax, cortex, view):
 @layout.legend_switch
 def glass(
     img,
-    template,
+    template=None,
     *,
     views=("sagittal", "coronal", "axial"),
     threshold=None,
@@ -276,7 +279,7 @@ def glass(
     vmin=None,
     vmax=None,
     mode="fill",
-    cortex=None,
+    cortex="auto",
     outline="filled",
     colorbar_label="z",
     width=None,
@@ -284,14 +287,21 @@ def glass(
     """Glass brain: the strongest voxel along each line of sight, on the
     connectome's brain silhouettes.
 
-    cortex : a ``Cortex``; recommended (round-2 default look): a faint folded
-        surface under the projection shows which gyrus a cluster sits on
+    template : a ``Template``; default: MNI152NLin2009cAsym 1 mm (downloaded)
+    cortex : faint folded surface under the projection, showing which gyrus a
+        cluster sits on; "auto" (default) downloads the fsLR cortex, None
+        leaves it out, or pass a ``Cortex``
     mode : "fill" (coloured clusters, default) or "outline" (cluster outlines)
     outline : silhouette, "filled" or "line"
     Signed maps keep the sign of the strongest voxel along each line of sight.
     """
     views = [views] if isinstance(views, str) else list(views)
     width = width or 40 * len(views)
+    from ..datasets import cortex as default_cortex, template as default_template
+
+    template = template if template is not None else default_template()
+    if isinstance(cortex, str) and cortex == "auto":
+        cortex = default_cortex()
     data = np.where(template.brain, resample_to(img, template), np.nan)
     lo, hi = _limits(data, center, vmin, vmax)
     cmap = cmap or (C.DIVERGING if center is not None else C.POSITIVE)

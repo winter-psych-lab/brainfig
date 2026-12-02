@@ -17,6 +17,27 @@ until it looks right, then frozen:
 | `glass` | frozen (design rounds 1–2) |
 | package polish | next |
 
+## Quick start
+
+Atlases, the cortex and the MNI template are downloaded on first use,
+checked against stored checksums, and cached in `~/.cache/brainfig`
+(set `BRAINFIG_DATA` to use another folder).
+
+```python
+import brainfig as bf
+
+bf.connectome(edges, "schaefer400")          # (400, 400) edges, e.g. CPM masks x weights
+bf.chord(edges, "schaefer400")
+bf.matrix(edges, "schaefer400")
+bf.surface(values, "schaefer400")            # one value per region
+bf.slices("zstat.nii.gz", threshold=3.1)     # any MNI-space stat map
+bf.glass("zstat.nii.gz", threshold=3.1)
+```
+
+Atlases: `"schaefer100"` to `"schaefer1000"` with 7 Yeo networks, or with
+17 when you add `_17` (e.g. `"schaefer200_17"`). Your own atlas works too:
+wrap it in `bf.Atlas`.
+
 ## Connectome
 
 Pass the edges your analysis selected, e.g. CPM positive/negative masks

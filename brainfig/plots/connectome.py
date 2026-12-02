@@ -10,7 +10,7 @@ from matplotlib.patches import Polygon
 
 from .. import colors as C
 from .. import geometry, layout, style
-from ..atlases import check_matrix
+from ..atlases import check_matrix, resolve
 
 VIEW_MARGIN = 3.0  # brain-space mm around each silhouette
 VIEW_GAP_MM = 2.5  # print mm between views
@@ -371,6 +371,7 @@ def connectome(
         120 mm; wider figures keep that size, centred. False lets the brains
         fill the full width.
     """
+    atlas = resolve(atlas)
     matrix = check_matrix(matrix, atlas)
     views = [views] if isinstance(views, str) else list(views)
     width = width or 40 * len(views)

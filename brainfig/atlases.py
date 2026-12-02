@@ -108,6 +108,15 @@ def schaefer_from_centroid_csv(path, name=None):
     )
 
 
+def resolve(atlas):
+    """An ``Atlas`` as is, or an atlas name such as "schaefer400" (downloaded on first use)."""
+    if isinstance(atlas, Atlas):
+        return atlas
+    from .datasets import atlas as by_name
+
+    return by_name(atlas)
+
+
 def check_matrix(matrix, atlas):
     matrix = np.asarray(matrix, float)
     n = atlas.n_regions

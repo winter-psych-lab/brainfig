@@ -59,7 +59,7 @@ def _boundaries(labels, faces):
 def surface(
     values,
     atlas,
-    cortex,
+    cortex=None,
     *,
     layout="row",
     cmap=None,
@@ -73,8 +73,10 @@ def surface(
 ):
     """Paint one value per region (atlas order) onto the cortex.
 
-    cortex : Cortex (surfaces + sulcal depth); folded midthickness by default,
-        ``Cortex.from_folder(..., "inflated")`` for the inflated surface
+    atlas : an ``Atlas`` or a name such as "schaefer400"
+    cortex : Cortex (surfaces + sulcal depth); default: the folded fsLR
+        midthickness (downloaded on first use); ``bf.cortex("inflated")`` for
+        the inflated surface
     center : value at the middle of a diverging colormap (symmetric limits).
         Colours: house red ramp without ``center``, blue-white-red with it.
     threshold : regions below it stay grey (with ``center``: within
@@ -83,6 +85,11 @@ def surface(
         palest part of the ramp, so they stand out from the grey brain.
     outline : None, or a colour for thin region borders (e.g. "white")
     """
+    from ..atlases import resolve
+    from ..datasets import cortex as default_cortex
+
+    atlas = resolve(atlas)
+    cortex = cortex if cortex is not None else default_cortex()
     values = np.asarray(values, float)
     if len(values) != atlas.n_regions:
         raise ValueError(f"Got {len(values)} values, but atlas '{atlas.name}' has {atlas.n_regions} regions.")

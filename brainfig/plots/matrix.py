@@ -13,7 +13,7 @@ from matplotlib.patches import Polygon, Rectangle
 
 from .. import colors as C
 from .. import layout as page, style
-from ..atlases import check_matrix
+from ..atlases import check_matrix, resolve
 from .connectome import _colorbar, _edge_colors, _mm_axes, _over_white, _strength, select_edges
 
 PAD_MM = 1.5
@@ -361,6 +361,7 @@ def matrix(matrix, atlas, *, level=None, layout=None, reduce="count", normalise=
         possible region pairs, so large networks are not favoured)
     width : figure width in mm; default 89 (region level), 120 (network pair)
     """
+    atlas = resolve(atlas)
     matrix = check_matrix(matrix, atlas)
     if signed is None:
         signed = bool(np.nanmin(matrix) < 0)

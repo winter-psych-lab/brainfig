@@ -15,7 +15,7 @@ from matplotlib.patches import Wedge
 
 from .. import colors as C
 from .. import layout, style
-from ..atlases import check_matrix
+from ..atlases import check_matrix, resolve
 from .connectome import (
     _colorbar,
     _edge_colors,
@@ -194,6 +194,7 @@ def chord(
         ``Figure`` to match the other panels in a row)
     legends : False drops colorbars and the degree legend (and their space)
     """
+    atlas = resolve(atlas)
     matrix = check_matrix(matrix, atlas)
     if signed is None:
         signed = bool(np.nanmin(matrix) < 0)
