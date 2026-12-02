@@ -5,7 +5,7 @@ import numpy as np
 from matplotlib.colors import to_rgb
 
 from .. import colors as C
-from .. import render, style
+from .. import layout as page, render, style
 from ..surfaces import HEMIS, parcel_to_vertex, sulcal_depth
 from .connectome import _colorbar, _mm_axes
 
@@ -128,8 +128,7 @@ def surface(
         scale = (width - 2 * PAD_MM - GAP_MM * (len(views) - 1)) / spans[:, 0].sum()
         brain_h = spans[:, 1].max() * scale
         height = PAD_MM + brain_h + BOTTOM_MM
-        fig = plt.figure(figsize=style.mm(width, height))
-        size_mm = (width, height)
+        fig, size_mm = page.canvas(width, height)
         axes, x = [], PAD_MM
         for (h, view), (x0, x1, y0, y1), (w, hh) in zip(views, ext, spans):
             aw, ah = w * scale, hh * scale

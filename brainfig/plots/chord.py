@@ -14,7 +14,7 @@ from matplotlib.colors import to_rgba_array
 from matplotlib.patches import Wedge
 
 from .. import colors as C
-from .. import style
+from .. import layout, style
 from ..atlases import check_matrix
 from .connectome import (
     _colorbar,
@@ -141,15 +141,15 @@ def _hemisphere_labels(ax):
 def _square_figure(width_mm, bottom_mm=BOTTOM_MM, side_max=66.0):
     side = min(width_mm - 2 * PAD_MM, side_max)
     height = PAD_MM + side + bottom_mm
-    fig = plt.figure(figsize=style.mm(width_mm, height))
+    fig, frame = layout.canvas(width_mm, height)
     x0 = (width_mm - side) / 2
-    ax = _mm_axes(fig, (width_mm, height), x0, bottom_mm, side, side)
+    ax = _mm_axes(fig, frame, x0, bottom_mm, side, side)
     lim = 1.42
     ax.set_xlim(-lim, lim)
     ax.set_ylim(-lim, lim)
     ax.set_aspect("equal")
     ax.set_axis_off()
-    return fig, ax, (width_mm, height), (x0, x0 + side)
+    return fig, ax, frame, (x0, x0 + side)
 
 
 # ---------------------------------------------------------------- region level
@@ -214,7 +214,10 @@ def chord(
         bundle_j = np.array([mid[key[j]] for j in cols])
 
     with style.context():
-        fig, ax, size_mm, (left, right) = _square_figure(width)
+        n_bars = 2 if signed and (w < 0).any() and (w > 0).any() else 1
+        legend_w = 20 * n_bars * bool(colorbar and len(w)) + 17 * bool(size_legend and degree.max() > 0)
+        stack = legend_w > width - 2 * PAD_MM  # too narrow: degree legend on a row of its own
+        fig, ax, size_mm, (left, right) = _square_figure(width, BOTTOM_MM + (7.0 if stack else 0.0))
         _ring(ax, atlas, spans, ring)
         _hemisphere_labels(ax)
         paths = _edge_paths(angles[rows], angles[cols],
@@ -242,8 +245,11 @@ def chord(
                 _colorbar(fig, size_mm, x, 5.6, C.POSITIVE, edge_alpha, w.min(), w.max(), "Connectivity (r)")
                 x -= 4
         if size_legend and isinstance(node_size, str) and degree.max() > 0:
-            x -= 17
-            _size_legend(fig, size_mm, x, 5.6, degree.max())
+            if stack:
+                _size_legend(fig, size_mm, right - 17, 12.6, degree.max())
+            else:
+                x -= 17
+                _size_legend(fig, size_mm, x, 5.6, degree.max())
     return fig, ax
 
 
@@ -382,11 +388,11 @@ def _network_chord(matrix, atlas, *, signed, width):
         n = len(panels)
         side = min((width - 2 * PAD_MM - 4 * (n - 1)) / n, 66.0)
         height = PAD_MM + side + 5.0
-        fig = plt.figure(figsize=style.mm(width, height))
+        fig, frame = layout.canvas(width, height)
         x0 = (width - (n * side + 4 * (n - 1))) / 2
         axes = []
         for k, (mask, _, name) in enumerate(panels):
-            ax = _mm_axes(fig, (width, height), x0 + k * (side + 4), 5.0, side, side)
+            ax = _mm_axes(fig, frame, x0 + k * (side + 4), 5.0, side, side)
             ax.set_xlim(-1.42, 1.42)
             ax.set_ylim(-1.42, 1.42)
             ax.set_aspect("equal")
@@ -394,6 +400,6 @@ def _network_chord(matrix, atlas, *, signed, width):
             _network_panel(ax, atlas, counts[k], nodes, unit)
             ax.text(0, -1.42, f"{name} · {int(mask.sum())} edges", fontsize=6, ha="center", va="top")
             axes.append(ax)
-        fig.text(0.5, 0.01, "Ribbon width: number of edges between two networks",
-                 fontsize=5, ha="center", va="bottom", color=style.INK_MUTED)
+        layout.text(fig, frame, width / 2, 0.01 * height, "Ribbon width: number of edges between two networks",
+                    fontsize=5, ha="center", va="bottom", color=style.INK_MUTED)
     return fig, axes

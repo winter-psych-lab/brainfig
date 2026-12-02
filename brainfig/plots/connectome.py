@@ -9,13 +9,14 @@ from matplotlib.colors import to_rgba_array
 from matplotlib.patches import Polygon
 
 from .. import colors as C
-from .. import geometry, style
+from .. import geometry, layout, style
 from ..atlases import check_matrix
 
 VIEW_MARGIN = 3.0  # brain-space mm around each silhouette
 VIEW_GAP_MM = 2.5  # print mm between views
 FIG_PAD_MM = 1.5
 BOTTOM_MM = 9.0  # room for colorbar / legend
+CHAR_MM = 0.92  # approximate width of one 5 pt character
 MANY_EDGES = 2000  # warn above this when drawing every non-zero entry
 
 
@@ -197,7 +198,7 @@ def _layout(views, width_mm, bottom_mm=BOTTOM_MM, cap_size=True):
     block_w = spans[:, 0].sum() * scale + VIEW_GAP_MM * (len(views) - 1)
     brain_h = spans[:, 1].max() * scale
     height_mm = FIG_PAD_MM + brain_h + bottom_mm
-    fig = plt.figure(figsize=style.mm(width_mm, height_mm))
+    fig, frame = layout.canvas(width_mm, height_mm)
 
     axes = []
     x0 = (width_mm - block_w) / 2
@@ -205,17 +206,16 @@ def _layout(views, width_mm, bottom_mm=BOTTOM_MM, cap_size=True):
     for (lo, hi), (w, h) in zip(ext, spans):
         aw, ah = w * scale, h * scale
         y = bottom_mm + (brain_h - ah) / 2
-        ax = fig.add_axes([x / width_mm, y / height_mm, aw / width_mm, ah / height_mm])
+        ax = layout.mm_axes(fig, frame, x, y, aw, ah)
         ax.set_xlim(lo[0], hi[0])
         ax.set_ylim(lo[1], hi[1])
         axes.append(ax)
         x += aw + VIEW_GAP_MM
-    return fig, axes, (width_mm, height_mm), (x0, x0 + block_w)
+    return fig, axes, frame, (x0, x0 + block_w)
 
 
 def _mm_axes(fig, size_mm, x, y, w, h):
-    W, H = size_mm
-    return fig.add_axes([x / W, y / H, w / W, h / H])
+    return layout.mm_axes(fig, size_mm, x, y, w, h)
 
 
 # ---------------------------------------------------------------- legends
@@ -256,7 +256,11 @@ def _colorbar(fig, size_mm, x, y, cmap, alpha, lo, hi, label, integer=False, mid
     if mid is not None:
         ax.text(0.5, -0.5, mid, ha="center", **kw)
     if label:
-        ax.text(0.5, -2.3, label, ha="center", color=style.INK_MUTED, **kw)
+        # centred under the bar, unless that would run past the plot's right edge
+        half = len(label) * CHAR_MM / 2
+        overflow = x + 8 + half > size_mm[0]
+        ax.text(1 if overflow else 0.5, -2.3, label, ha="right" if overflow else "center",
+                color=style.INK_MUTED, **kw)
     return ax
 
 

@@ -1,6 +1,7 @@
 """brainfig: publication-quality brain plots with minimal code."""
 
 from .atlases import Atlas, schaefer_from_centroid_csv
+from .layout import Figure, panel
 from .plots.chord import chord
 from .plots.connectome import connectome
 from .plots.matrix import matrix
@@ -15,6 +16,8 @@ __all__ = [
     "matrix",
     "surface",
     "Cortex",
+    "Figure",
+    "panel",
     "context",
     "save",
     "SINGLE",

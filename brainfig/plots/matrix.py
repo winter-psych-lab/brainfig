@@ -12,7 +12,7 @@ from matplotlib.collections import LineCollection
 from matplotlib.patches import Polygon, Rectangle
 
 from .. import colors as C
-from .. import style
+from .. import layout as page, style
 from ..atlases import check_matrix
 from .connectome import _colorbar, _edge_colors, _mm_axes, _over_white, _strength, select_edges
 
@@ -68,12 +68,12 @@ def _label_mm(atlas):
 def _frame(width_mm, side_mm, top_labels, bottom_band=BOTTOM_MM, title_mm=0.0, lab=LABEL_MM):
     """Square axes of ``side_mm``, labels on the left and on top or bottom."""
     height = PAD_MM + title_mm + lab + side_mm + bottom_band
-    fig = plt.figure(figsize=style.mm(width_mm, height))
+    fig, frame = page.canvas(width_mm, height)
     x0 = (width_mm - side_mm - lab) / 2 + lab
     y0 = bottom_band + (0 if top_labels else lab)
-    ax = _mm_axes(fig, (width_mm, height), x0, y0, side_mm, side_mm)
+    ax = _mm_axes(fig, frame, x0, y0, side_mm, side_mm)
     ax.set_axis_off()
-    return fig, ax, (width_mm, height), (x0, x0 + side_mm)
+    return fig, ax, frame, (x0, x0 + side_mm)
 
 
 def _labels(ax, atlas, blocks, n, side_mm, col_side, dots=False):
@@ -317,8 +317,7 @@ def _network(matrix, atlas, *, layout, reduce, normalise, width, annotate=True):
         block = k * cell + lab
         title = 4.5
         height = PAD_MM + title + k * cell + lab + BOTTOM_MM
-        fig = plt.figure(figsize=style.mm(width, height))
-        size_mm = (width, height)
+        fig, size_mm = page.canvas(width, height)
         x0 = (width - (len(panels) * block + gap * (len(panels) - 1))) / 2
         _, counts_P, counts_N = network_counts(matrix, atlas)
         totals = {"Positive": int(counts_P.sum()), "Negative": int(counts_N.sum())}
