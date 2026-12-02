@@ -172,18 +172,36 @@ def _extent(view):
     return lo, hi
 
 
-def _layout(views, width_mm, bottom_mm=BOTTOM_MM):
-    """Place views side by side at one common scale. Returns fig and axes."""
+def _fit_scale(views, width_mm):
+    """Print mm per brain mm when ``views`` fill ``width_mm``."""
+    spans = np.array([hi - lo for lo, hi in map(_extent, views)])
+    usable = width_mm - 2 * FIG_PAD_MM - VIEW_GAP_MM * (len(views) - 1)
+    return usable / spans[:, 0].sum()
+
+
+# Brains are never drawn larger than in the three-view figure at 1.5 columns
+# (120 mm); wider figures keep that size and get margins instead.
+MAX_SCALE = _fit_scale(("sagittal", "coronal", "axial"), style.ONE_HALF)
+
+
+def _layout(views, width_mm, bottom_mm=BOTTOM_MM, cap_size=True):
+    """Place views side by side at one common scale, centred.
+
+    Returns fig, axes, figure size (mm) and the x-range (mm) the views occupy.
+    """
     ext = [_extent(v) for v in views]
     spans = np.array([hi - lo for lo, hi in ext])  # brain mm (w, h)
-    usable = width_mm - 2 * FIG_PAD_MM - VIEW_GAP_MM * (len(views) - 1)
-    scale = usable / spans[:, 0].sum()  # print mm per brain mm
+    scale = _fit_scale(views, width_mm)
+    if cap_size:
+        scale = min(scale, MAX_SCALE)
+    block_w = spans[:, 0].sum() * scale + VIEW_GAP_MM * (len(views) - 1)
     brain_h = spans[:, 1].max() * scale
     height_mm = FIG_PAD_MM + brain_h + bottom_mm
     fig = plt.figure(figsize=style.mm(width_mm, height_mm))
 
     axes = []
-    x = FIG_PAD_MM
+    x0 = (width_mm - block_w) / 2
+    x = x0
     for (lo, hi), (w, h) in zip(ext, spans):
         aw, ah = w * scale, h * scale
         y = bottom_mm + (brain_h - ah) / 2
@@ -192,7 +210,7 @@ def _layout(views, width_mm, bottom_mm=BOTTOM_MM):
         ax.set_ylim(lo[1], hi[1])
         axes.append(ax)
         x += aw + VIEW_GAP_MM
-    return fig, axes, (width_mm, height_mm)
+    return fig, axes, (width_mm, height_mm), (x0, x0 + block_w)
 
 
 def _mm_axes(fig, size_mm, x, y, w, h):
@@ -304,6 +322,7 @@ def connectome(
     colorbar_label="Connectivity (r)",
     size_legend=None,
     width=None,
+    cap_size=True,
 ):
     """Draw a connectome on one or more MNI views.
 
@@ -328,6 +347,9 @@ def connectome(
     outline : "none", "line" or "filled" brain silhouette
     size_legend : show the degree legend (default: when ``node_size="degree"``)
     width : figure width in mm (defaults to 40 mm per view)
+    cap_size : never draw brains larger than in the three-view figure at
+        120 mm; wider figures keep that size, centred. False lets the brains
+        fill the full width.
     """
     matrix = check_matrix(matrix, atlas)
     views = [views] if isinstance(views, str) else list(views)
@@ -375,14 +397,18 @@ def connectome(
         right_block += 36.0 if signed and (w < 0).any() and (w > 0).any() else 16.0
     if size_legend and by_degree and degree.max() > 0:
         right_block += 21.0
-    legend_width = width - 2 * FIG_PAD_MM - right_block - 4
+    scale = _fit_scale(views, width)
+    if cap_size:
+        scale = min(scale, MAX_SCALE)
+    block_w = sum(hi[0] - lo[0] for lo, hi in map(_extent, views)) * scale + VIEW_GAP_MM * (len(views) - 1)
+    legend_width = block_w - right_block - 4
     bottom = BOTTOM_MM
     if network_legend:
         _, nrow = _legend_rows(len(set(legend_networks)), legend_width)
         bottom = max(BOTTOM_MM, 3.0 + nrow * LEGEND_ROW_MM)
 
     with style.context():
-        fig, axes, size_mm = _layout(views, width, bottom)
+        fig, axes, size_mm, (left, right) = _layout(views, width, bottom, cap_size)
         for ax, view in zip(axes, views):
             ax.set_axis_off()
             ax.set_aspect("equal")
@@ -411,8 +437,8 @@ def connectome(
                 ax.text(x0, y1, "L", ha="left", **kw)
                 ax.text(x1, y1, "R", ha="right", **kw)
 
-        W, H = size_mm
-        x = W - FIG_PAD_MM
+        # legends span the same x-range as the brains
+        x = right
         if colorbar and len(w):
             if signed:
                 bars = [(w < 0, C.NEGATIVE, "Negative"), (w > 0, C.POSITIVE, "Positive")]  # placed right to left
@@ -430,5 +456,5 @@ def connectome(
             x -= 17
             _size_legend(fig, size_mm, x, 5.6, degree.max())
         if network_legend:
-            _network_legend(fig, size_mm, FIG_PAD_MM, bottom - 1.0, atlas, legend_networks, legend_width)
+            _network_legend(fig, size_mm, left, bottom - 1.0, atlas, legend_networks, legend_width)
     return fig, axes
