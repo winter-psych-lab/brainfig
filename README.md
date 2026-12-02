@@ -1,21 +1,23 @@
 # brainfig
 
 Publication-quality brain plots with minimal code: print sizes in mm,
-5–7 pt Lato, editable text in PDFs, and one visual language across plots.
+5–7 pt Lato, editable text in PDFs, and one visual language across
+connectomes, chord plots, matrices, cortical maps, slices and glass brains.
 
-Early development. Each plot is designed in rounds of rendered variants
-until it looks right, then frozen:
+**Documentation and gallery:** https://winter-psych-lab.github.io/brainfig/
+
+```bash
+pip install git+https://github.com/winter-psych-lab/brainfig
+```
 
 | Plot | Status |
 |---|---|
-| `connectome` | frozen (design rounds 1–3) |
-| `chord` | frozen (design rounds 1–2) |
-| `matrix` | frozen (design rounds 1–2) |
-| `surface` | frozen (design rounds 1–2) |
-| multi-panel `Figure` | frozen (design round 1) |
-| `slices` | frozen (design round 1) |
-| `glass` | frozen (design rounds 1–2) |
-| package polish | next |
+| `connectome`, `chord`, `matrix` | frozen |
+| `surface`, `slices`, `glass` | frozen |
+| multi-panel `Figure` | frozen |
+
+Every plot was designed in rounds of rendered variants on real data until it
+looked right, then frozen with reference-image tests.
 
 ## Quick start
 
@@ -220,12 +222,24 @@ fig, axes = bf.glass("zstat.nii.gz", template, threshold=3.1, cortex=cortex)
 ## Development
 
 ```bash
-python -m venv --system-site-packages .venv
-.venv/bin/pip install --no-deps -e .
-.venv/bin/python -m pytest
+python -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/python -m pytest                     # behaviour tests + reference images
+.venv/bin/python docs/build.py && .venv/bin/mkdocs serve   # gallery + docs
+.venv/bin/python -m build && .venv/bin/twine check dist/*  # package
 ```
 
-Reference images live in `tests/baseline/`. Regenerate them with
-`BRAINFIG_UPDATE_BASELINE=1` after an intended visual change. The
-`dev/round*.py` scripts re-create the design rounds; they need the HCP group
-connectivity and Schaefer centroid files in `dev/data/` (not in the repo).
+Reference images live in `tests/baseline/`. They depend on the FreeType
+build behind matplotlib, so they are compared on the development machine;
+GitHub Actions runs every other test with `BRAINFIG_SKIP_IMAGE_COMPARE=1`.
+Regenerate them with `BRAINFIG_UPDATE_BASELINE=1` after an intended visual
+change. `dev/build_registry.py` refreshes the download registry, and the
+`dev/*round*.py` scripts re-create the design rounds.
+
+## License
+
+BSD-3-Clause. The bundled Lato font is under the SIL Open Font License.
+Atlases and templates are downloaded from their sources, not redistributed;
+see [Atlases and data](https://winter-psych-lab.github.io/brainfig/atlases/)
+for their licenses and citations (the Glasser / Cole-Anticevic files are
+non-commercial).

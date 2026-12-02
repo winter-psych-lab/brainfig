@@ -1,5 +1,7 @@
 """brainfig: publication-quality brain plots with minimal code."""
 
+__version__ = "0.1.0"
+
 from .atlases import Atlas, schaefer_from_centroid_csv
 from .datasets import atlas, cortex, template
 from .layout import Figure, panel

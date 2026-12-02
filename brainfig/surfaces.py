@@ -72,10 +72,24 @@ def _smooth(x, faces, steps):
     return x
 
 
+def load_cifti(path):
+    """nib.load for CIFTI files, without nibabel's harmless 'pixdim' message
+    (CIFTI headers carry no voxel sizes, which nibabel reports on load)."""
+    import logging
+
+    logger = logging.getLogger("nibabel.global")
+    level = logger.level
+    logger.setLevel(logging.CRITICAL)
+    try:
+        return nib.load(path)
+    finally:
+        logger.setLevel(level)
+
+
 def schaefer_vertex_labels(dlabel_path):
     """{hemi: int array} with the Schaefer region number (1..N) per vertex,
     0 on the medial wall; numbering matches the centroid CSV / atlas order."""
-    img = nib.load(dlabel_path)
+    img = load_cifti(dlabel_path)
     data = np.asarray(img.dataobj)[0].astype(int)
     out = {}
     for name, slc, bm in img.header.get_axis(1).iter_structures():

@@ -4,19 +4,46 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "brainfig"
-version = "0.0.1"
-description = "Publication-quality brain plots with minimal code"
+dynamic = ["version"]
+description = "Publication-quality brain plots with minimal code: connectomes, chord plots, matrices, cortical maps, slices and glass brains"
 readme = "README.md"
 requires-python = ">=3.10"
+license = {text = "BSD-3-Clause"}
 authors = [{ name = "Nils R. Winter" }]
+keywords = ["neuroimaging", "connectome", "brain", "visualization", "matplotlib", "fmri", "atlas"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: BSD License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+    "Topic :: Scientific/Engineering :: Visualization",
+    "Framework :: Matplotlib",
+]
 dependencies = [
     "numpy>=1.23",
     "scipy>=1.9",
     "matplotlib>=3.7",
     "pandas>=1.5",
     "nibabel>=5.0",
-    "scikit-image>=0.19",
 ]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+docs = ["mkdocs-material>=9"]
+dev = ["pytest>=7", "mkdocs-material>=9", "scikit-image>=0.19", "build", "twine"]
+
+[project.urls]
+Documentation = "https://winter-psych-lab.github.io/brainfig/"
+Source = "https://github.com/winter-psych-lab/brainfig"
+Issues = "https://github.com/winter-psych-lab/brainfig/issues"
+
+[tool.setuptools.dynamic]
+version = { attr = "brainfig.__version__" }
 
 [tool.setuptools.packages.find]
 include = ["brainfig*"]

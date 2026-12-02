@@ -4,3 +4,9 @@ __pycache__/
 .DS_Store
 dev/data/
 dev/*round*/
+site/
+docs/gallery/
+docs/api.md
+.claude/
+dist/
+build/
