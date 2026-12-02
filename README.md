@@ -9,8 +9,9 @@ until it looks right, then frozen:
 | Plot | Status |
 |---|---|
 | `connectome` | frozen (design rounds 1–3) |
-| `chord` | in design |
-| `matrix`, `surface` | planned |
+| `chord` | frozen (design rounds 1–2) |
+| `matrix` | in design |
+| `surface` | planned |
 
 ## Connectome
 
@@ -43,6 +44,29 @@ Defaults:
 - **Sizing:** brains never grow beyond their 120 mm size; wider figures get
   margins. Use `width=bf.SINGLE` (89 mm), `bf.ONE_HALF` (120 mm) or
   `bf.DOUBLE` (183 mm).
+
+## Chord
+
+The CPM circle plot. Like the connectome, it draws every non-zero entry.
+
+```python
+fig, ax = bf.chord(edges, atlas)                       # 89 mm, region level
+fig, axes = bf.chord(edges, atlas, level="network",    # one circle per sign
+                     width=bf.ONE_HALF)
+```
+
+Defaults:
+
+- **Layout:** left hemisphere on the left, right mirrored, front of the
+  brain at the top. Networks run front to back (a fixed order for Yeo-7),
+  on a ring in network colours with short labels.
+- **Edges:** red/blue ramps as in the connectome. Long edges are bundled
+  by network; short ones arc along the rim.
+- **Nodes:** grey and sized by degree. The 5 regions with the most edges
+  are named (`hub_labels=`).
+- **Network level:** one ribbon per network pair, coloured by its busier
+  network. Ribbon width is the number of edges, on one scale for both
+  circles.
 
 ## Development
 

@@ -66,6 +66,19 @@ class Atlas:
     def group_short(self, group):
         return self.group_abbr.get(group, str(group))
 
+    def short_name(self, i):
+        """Compact region label without hemisphere and network, e.g.
+        'LH_Default_PFC_5' -> 'PFC 5'; 'LH_Vis_3' -> 'VIS 3'."""
+        name = str(self.labels["name"].iloc[i])
+        parts = name.split("_")
+        net = self.labels["network"].iloc[i]
+        if len(parts) > 2 and parts[0] in ("LH", "RH") and parts[1] == net:
+            rest = parts[2:]
+            if all(p.isdigit() for p in rest):
+                rest = [self.group_short(net)] + rest
+            return " ".join(rest)
+        return name
+
 
 def schaefer_from_centroid_csv(path, name=None):
     """Read a CBIG ``*.Centroid_RAS.csv`` file (e.g. Schaefer2018_400Parcels_7Networks)."""

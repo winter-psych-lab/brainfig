@@ -8,6 +8,7 @@ and regions within a group likewise.
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib import patheffects
 from matplotlib.collections import LineCollection, PolyCollection
 from matplotlib.colors import to_rgba_array
 from matplotlib.patches import Wedge
@@ -29,6 +30,7 @@ from .connectome import (
 R_NODE = 1.0  # nodes / edge ends
 R_RING = (1.05, 1.11)  # group band
 R_LABEL = 1.17
+R_HUB_LABEL = 0.95  # hub names just inside the nodes
 HEMI_GAP_DEG = 10.0  # gap at top and bottom between hemispheres
 GROUP_GAP = 1.5  # gap between groups, in region slots
 PAD_MM = 1.5
@@ -167,6 +169,7 @@ def chord(
     edge_alpha=(0.35, 1.0),
     colorbar=True,
     size_legend=True,
+    hub_labels=5,
     width=style.SINGLE,
 ):
     """Circle plot of the non-zero entries of ``matrix``.
@@ -178,6 +181,8 @@ def chord(
         the same two groups run together (default); False draws direct curves
     highlight : as in ``connectome``; default None keeps all nodes grey, since
         the ring already shows the networks
+    hub_labels : name the regions with the most edges: a number (default 5,
+        ties broken by strength), a list of region indices, or False
     """
     matrix = check_matrix(matrix, atlas)
     if signed is None:
@@ -221,6 +226,7 @@ def chord(
         xy = _unit(angles[show]) * R_NODE
         ax.scatter(xy[:, 0], xy[:, 1], s=nsize[show] ** 2, c=ncol[show],
                    edgecolors="white", linewidths=0.2, zorder=3)
+        _label_hubs(ax, atlas, angles, _hub_indices(hub_labels, degree, strength))
 
         x = right
         if colorbar and len(w):
@@ -239,6 +245,27 @@ def chord(
             x -= 17
             _size_legend(fig, size_mm, x, 5.6, degree.max())
     return fig, ax
+
+
+def _hub_indices(hub_labels, degree, strength):
+    if hub_labels is None or hub_labels is False:
+        return np.array([], int)
+    if isinstance(hub_labels, (int, np.integer)) and not isinstance(hub_labels, bool):
+        top = np.lexsort((strength, degree))[::-1][:hub_labels]
+        return top[degree[top] > 0]
+    return np.asarray(hub_labels, int)
+
+
+def _label_hubs(ax, atlas, angles, idx):
+    """Region names along the radius, ending just inside their node."""
+    halo = [patheffects.withStroke(linewidth=1.6, foreground="white")]
+    for i in idx:
+        th = angles[i]
+        x, y = np.cos(th) * R_HUB_LABEL, np.sin(th) * R_HUB_LABEL
+        right_side = np.cos(th) >= 0
+        rot = np.degrees(th) if right_side else np.degrees(th) + 180
+        ax.text(x, y, atlas.short_name(i), fontsize=5, rotation=rot, rotation_mode="anchor",
+                ha="right" if right_side else "left", va="center", zorder=4, path_effects=halo)
 
 
 # ---------------------------------------------------------------- network level
