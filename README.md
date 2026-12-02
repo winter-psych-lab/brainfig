@@ -11,7 +11,8 @@ until it looks right, then frozen:
 | `connectome` | frozen (design rounds 1–3) |
 | `chord` | frozen (design rounds 1–2) |
 | `matrix` | frozen (design rounds 1–2) |
-| `surface` | planned |
+| `surface` | frozen (design rounds 1–2) |
+| multi-panel figure | in design |
 
 ## Connectome
 
@@ -89,6 +90,37 @@ Defaults:
   large networks are not favoured.
 - **Dense matrices:** the region level, lower triangle, on a diverging
   red/blue scale centred at 0.
+
+## Surface
+
+One value per region, painted onto the folded fsLR-32k cortex in a row of
+four views (left lateral, left medial, right medial, right lateral).
+
+```python
+from brainfig.surfaces import schaefer_vertex_labels
+
+atlas.surface_labels = schaefer_vertex_labels("Schaefer2018_400Parcels_7Networks_order.dlabel.nii")
+cortex = bf.Cortex.from_folder("fslr/")                  # folded midthickness
+fig, axes = bf.surface(values, atlas, cortex)            # sequential: house red
+fig, axes = bf.surface(gradient, atlas, cortex, center=0, threshold=0.5)
+```
+
+Defaults:
+
+- **Rendering:** pure matplotlib with matte lighting, on a two-tone grey
+  base from sulcal depth. The brains are rasterized at 600 dpi inside a
+  vector PDF.
+- **Colours:** house red for sequential maps and blue–white–red with
+  `center=`.
+- **Threshold:** `threshold=` keeps regions grey and greys out the same band
+  in the colorbar. Thresholded sequential maps start darker, so they
+  stand out from the grey brain.
+- **Options:** `outline="white"` draws region borders.
+  `Cortex.from_folder(..., "inflated")` gives the inflated surface.
+
+The surface files are TemplateFlow's `tpl-fsLR` (`*_den-32k_*` surfaces and
+`desc-nomedialwall` masks). The Schaefer labels are CBIG's fsLR-32k `.dlabel.nii`.
+Automatic download comes later.
 
 ## Development
 

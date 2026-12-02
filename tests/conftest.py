@@ -57,3 +57,45 @@ def signed_result():
 @pytest.fixture
 def positive_result():
     return synthetic_result(signed=False)
+
+
+def synthetic_cortex(atlas, n_lat=36, n_lon=72):
+    """Two ellipsoid 'hemispheres' with region labels from the nearest
+    centroid, a wavy sulcal depth and a medial-wall cap."""
+    from brainfig.plots.surface import Cortex
+    from brainfig.surfaces import Mesh
+
+    lat = np.linspace(-np.pi / 2, np.pi / 2, n_lat)
+    lon = np.linspace(0, 2 * np.pi, n_lon, endpoint=False)
+    la, lo = np.meshgrid(lat, lon, indexing="ij")
+    unit = np.column_stack([np.cos(la).ravel() * np.cos(lo).ravel(),
+                            np.cos(la).ravel() * np.sin(lo).ravel(),
+                            np.sin(la).ravel()])
+    faces = []
+    for i in range(n_lat - 1):
+        for j in range(n_lon):
+            a, b = i * n_lon + j, i * n_lon + (j + 1) % n_lon
+            c, d = a + n_lon, b + n_lon
+            faces += [[a, b, d], [a, d, c]]
+    faces = np.array(faces)
+    meshes, sulc, wall, labels = {}, {}, {}, {}
+    for h, sign in (("L", -1), ("R", 1)):
+        v = unit * [30, 80, 50] + [sign * 32, -18, 15]
+        f = faces.copy()
+        n = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
+        outward = (n * (v[f].mean(1) - v.mean(0))).sum(1) > 0
+        f[~outward] = f[~outward][:, ::-1]
+        meshes[h] = Mesh(v, f)
+        sulc[h] = 4 * np.sin(unit[:, 1] * 9) * np.cos(unit[:, 2] * 7)
+        wall[h] = (sign * unit[:, 0] < -0.75) & (np.abs(unit[:, 2]) < 0.4)
+        idx = np.flatnonzero(atlas.hemi == h)
+        d = ((v[:, None, :] - atlas.xyz[idx][None]) ** 2).sum(-1)
+        lab = idx[np.argmin(d, axis=1)] + 1
+        lab[wall[h]] = 0
+        labels[h] = lab
+    return Cortex(meshes, sulc, wall), labels
+
+
+@pytest.fixture
+def cortex_and_labels(atlas):
+    return synthetic_cortex(atlas)

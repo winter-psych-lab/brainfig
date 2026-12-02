@@ -10,6 +10,7 @@ from ..surfaces import HEMIS, parcel_to_vertex, sulcal_depth
 from .connectome import _colorbar, _mm_axes
 
 PAD_MM = 1.5
+THRESHOLD_START = 0.3  # thresholded sequential maps skip the palest 30% of the ramp
 GAP_MM = 1.5
 BOTTOM_MM = 9.0
 LAYOUTS = {
@@ -76,7 +77,9 @@ def surface(
     center : value at the middle of a diverging colormap (symmetric limits).
         Colours: house red ramp without ``center``, blue-white-red with it.
     threshold : regions below it stay grey (with ``center``: within
-        ``threshold`` of the centre); the colorbar keeps the full range
+        ``threshold`` of the centre, greyed out in the colorbar too). For
+        sequential maps the colours start at the threshold and skip the
+        palest part of the ramp, so they stand out from the grey brain.
     outline : None, or a colour for thin region borders (e.g. "white")
     """
     values = np.asarray(values, float)
@@ -92,6 +95,12 @@ def surface(
     vmin = np.nanmin(values) if vmin is None else vmin
     vmax = np.nanmax(values) if vmax is None else vmax
     cmap = cmap or (C.DIVERGING if center is not None else C.POSITIVE)
+    if threshold is not None and center is None:
+        # the palest colours would blend into the grey brain next to hidden regions
+        base_cmap = cmap
+
+        def cmap(t, base_cmap=base_cmap):
+            return base_cmap(THRESHOLD_START + (1 - THRESHOLD_START) * np.asarray(t))
     shown = np.isfinite(values)
     if threshold is not None:
         shown &= (np.abs(values - center) >= threshold) if center is not None else (values >= threshold)

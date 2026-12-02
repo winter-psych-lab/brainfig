@@ -4,6 +4,7 @@ from .atlases import Atlas, schaefer_from_centroid_csv
 from .plots.chord import chord
 from .plots.connectome import connectome
 from .plots.matrix import matrix
+from .plots.surface import Cortex, surface
 from .style import DOUBLE, ONE_HALF, SINGLE, context, save
 
 __all__ = [
@@ -12,6 +13,8 @@ __all__ = [
     "connectome",
     "chord",
     "matrix",
+    "surface",
+    "Cortex",
     "context",
     "save",
     "SINGLE",
