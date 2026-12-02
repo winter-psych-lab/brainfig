@@ -235,8 +235,9 @@ def _over_white(rgba):
     return rgba[..., :3] * a + (1 - a)
 
 
-def _colorbar(fig, size_mm, x, y, cmap, alpha, lo, hi, label):
-    """Thin horizontal colorbar with end values and a label underneath."""
+def _colorbar(fig, size_mm, x, y, cmap, alpha, lo, hi, label, integer=False, mid=None):
+    """Thin horizontal colorbar with end values (and an optional middle value)
+    and a label underneath."""
     ax = _mm_axes(fig, size_mm, x, y, 16, 1.2)
     t = np.linspace(0, 1, 256)
     rgba = cmap(t)
@@ -244,9 +245,11 @@ def _colorbar(fig, size_mm, x, y, cmap, alpha, lo, hi, label):
     ax.imshow(_over_white(rgba)[None], aspect="auto", extent=(0, 1, 0, 1))
     ax.set_axis_off()
     kw = dict(fontsize=5, va="top", transform=ax.transAxes)
-    lo_s, hi_s = _fmt_pair(lo, hi)
+    lo_s, hi_s = (f"{lo:.0f}", f"{hi:.0f}") if integer else _fmt_pair(lo, hi)
     ax.text(0, -0.5, lo_s, ha="left", **kw)
     ax.text(1, -0.5, hi_s, ha="right", **kw)
+    if mid is not None:
+        ax.text(0.5, -0.5, mid, ha="center", **kw)
     if label:
         ax.text(0.5, -2.3, label, ha="center", color=style.INK_MUTED, **kw)
     return ax

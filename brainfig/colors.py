@@ -19,6 +19,11 @@ EDGES = ramp("bf_edges", ["#eeeec4", "#c2e3b3", "#7fcdbb", "#41b6c4", "#1d91c0",
 POSITIVE = ramp("bf_positive", ["#f2d3c9", "#e29a82", "#c65a43", "#8e1f1d"])
 NEGATIVE = ramp("bf_negative", ["#d2dcee", "#8ea8d4", "#3f66ae", "#1b2d6b"])
 
+# Matrices: the two edge ramps joined through white, so a matrix and a
+# connectome of the same data use the same reds and blues.
+DIVERGING = ramp("bf_diverging", ["#1b2d6b", "#3f66ae", "#8ea8d4", "#d2dcee", "#ffffff",
+                                  "#f2d3c9", "#e29a82", "#c65a43", "#8e1f1d"])
+
 NEUTRAL_EDGE = ramp("bf_neutral_edge", ["#dcdcdc", "#a6a6a6", "#595959"])
 
 NODE_GREY = "#9b9b9b"
