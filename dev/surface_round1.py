@@ -1,5 +1,7 @@
 """Surface plot, round 1: matplotlib vs pyvista renderer, inflated vs folded.
 
+The pyvista backend was removed after this round; B and D no longer render.
+
 Demo maps from the HCP group connectivity (Schaefer-400):
 - principal functional gradient (diffusion map; sensorimotor -> transmodal)
 - mean connectivity strength per region
@@ -54,14 +56,12 @@ strength = np.where(fc > 0, fc, 0).mean(1)
 inflated = Cortex.from_folder(FSLR, "inflated")
 folded = Cortex.from_folder(FSLR, "midthickness")
 
-SEQ = dict(colorbar_label="Mean connectivity (r)")
+SEQ = dict(colorbar_label="Mean connectivity (r)", cmap=C.SEQUENTIAL)  # round-1 colours
 VARIANTS = {
-    "A_mpl_inflated": (strength, inflated, dict(SEQ, backend="mpl")),
-    "B_pyvista_inflated": (strength, inflated, dict(SEQ, backend="pyvista")),
-    "C_mpl_folded": (strength, folded, dict(SEQ, backend="mpl")),
-    "D_pyvista_folded": (strength, folded, dict(SEQ, backend="pyvista")),
-    "E_mpl_inflated_outlines": (strength, inflated, dict(SEQ, backend="mpl", outline="white")),
-    "F_mpl_gradient_tealcoral": (gradient, inflated, dict(backend="mpl", center=0, cmap=C.TEAL_CORAL,
+    "A_mpl_inflated": (strength, inflated, dict(SEQ)),
+    "C_mpl_folded": (strength, folded, dict(SEQ)),
+    "E_mpl_inflated_outlines": (strength, inflated, dict(SEQ, outline="white")),
+    "F_mpl_gradient_tealcoral": (gradient, inflated, dict(center=0, cmap=C.TEAL_CORAL,
                                                           colorbar_label="Principal gradient")),
 }
 

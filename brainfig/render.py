@@ -1,13 +1,10 @@
-"""Mesh rendering for surface plots.
+"""Mesh rendering for surface plots, in pure matplotlib.
 
-Both backends take the same inputs and return an RGBA image of one view, so
-the plot layer does not depend on how the brain is drawn:
-
-- "mpl": pure matplotlib. Orthographic camera, back-face culling, faces
-  drawn back to front with flat colours from per-vertex lighting.
-- "pyvista": VTK off-screen render with smooth (Phong) shading.
-
-Lighting is matte on purpose (no specular highlights).
+Orthographic camera, back-face culling, faces drawn back to front with flat
+colours from per-vertex lighting, rasterized inside a vector figure.
+Lighting is matte on purpose (no specular highlights). A pyvista/VTK
+renderer was compared in surface round 1 and dropped: no visible difference
+at print size, 538 MB of extra dependencies.
 """
 
 import numpy as np
@@ -69,38 +66,3 @@ def render_mpl(mesh, vertex_rgb, view_dir, up, size_px=900, lighting=True, ax=No
     ax.add_collection(pc)
     return xy[:, 0].min(), xy[:, 0].max(), xy[:, 1].min(), xy[:, 1].max()
 
-
-def render_pyvista(mesh, vertex_rgb, view_dir, up, size_px=900, lighting=True):
-    """Off-screen VTK render; returns (RGBA image, extent in screen mm)."""
-    import pyvista as pv
-
-    v, f = mesh.vertices, mesh.faces
-    poly = pv.PolyData(v, np.column_stack([np.full(len(f), 3), f]).ravel())
-    poly.point_data["rgb"] = (np.clip(vertex_rgb, 0, 1) * 255).astype(np.uint8)
-    r, u, d = _basis(view_dir, up)
-    xy = np.column_stack([v @ r, v @ u])
-    x0, x1, y0, y1 = xy[:, 0].min(), xy[:, 0].max(), xy[:, 1].min(), xy[:, 1].max()
-    w, h = x1 - x0, y1 - y0
-    px_w = size_px
-    px_h = int(round(size_px * h / w))
-
-    pl = pv.Plotter(off_screen=True, window_size=(px_w, px_h))
-    pl.set_background("white")
-    pl.add_mesh(poly, scalars="rgb", rgb=True, smooth_shading=True, lighting=lighting,
-                ambient=AMBIENT, diffuse=DIFFUSE, specular=0.0)
-    pl.remove_all_lights()
-    if lighting:
-        key = d + 0.35 * u - 0.25 * r
-        center = v.mean(0)
-        pl.add_light(pv.Light(position=tuple(center + key * 1000), focal_point=tuple(center),
-                              light_type="scene light", intensity=1.0))
-    pl.enable_parallel_projection()
-    center = np.array([((x0 + x1) / 2) * r + ((y0 + y1) / 2) * u]).ravel() + d * (v @ d).mean()
-    pl.camera.position = tuple(center + d * 500)
-    pl.camera.focal_point = tuple(center)
-    pl.camera.up = tuple(u)
-    pl.camera.parallel_scale = h / 2
-    pl.enable_anti_aliasing("ssaa")
-    img = pl.screenshot(transparent_background=True, return_img=True)
-    pl.close()
-    return img, (x0, x1, y0, y1)

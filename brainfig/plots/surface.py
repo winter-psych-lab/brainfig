@@ -25,7 +25,7 @@ class Cortex:
         self.meshes, self.sulc, self.wall = meshes, sulc, wall
 
     @classmethod
-    def from_folder(cls, folder, surface="inflated"):
+    def from_folder(cls, folder, surface="midthickness"):
         from ..surfaces import load_fslr, medial_wall
 
         meshes = load_fslr(folder, surface)
@@ -64,18 +64,20 @@ def surface(
     vmin=None,
     vmax=None,
     center=None,
+    threshold=None,
     outline=None,
-    backend="mpl",
     colorbar_label="",
     width=style.ONE_HALF,
-    size_px=1200,
 ):
     """Paint one value per region (atlas order) onto the cortex.
 
-    cortex : Cortex (surfaces + sulcal depth), e.g. ``Cortex.from_folder(..., "inflated")``
-    center : value at the middle of a diverging colormap (symmetric limits)
+    cortex : Cortex (surfaces + sulcal depth); folded midthickness by default,
+        ``Cortex.from_folder(..., "inflated")`` for the inflated surface
+    center : value at the middle of a diverging colormap (symmetric limits).
+        Colours: house red ramp without ``center``, blue-white-red with it.
+    threshold : regions below it stay grey (with ``center``: within
+        ``threshold`` of the centre); the colorbar keeps the full range
     outline : None, or a colour for thin region borders (e.g. "white")
-    backend : "mpl" (pure matplotlib) or "pyvista"
     """
     values = np.asarray(values, float)
     if len(values) != atlas.n_regions:
@@ -85,10 +87,16 @@ def surface(
     if center is not None:
         span = np.nanmax(np.abs(values - center))
         vmin, vmax = center - span, center + span
+    if vmin is None and threshold is not None and center is None:
+        vmin = threshold  # colours start where regions start being shown
     vmin = np.nanmin(values) if vmin is None else vmin
     vmax = np.nanmax(values) if vmax is None else vmax
-    cmap = cmap or (C.DIVERGING if center is not None else C.SEQUENTIAL)
-    per_vertex = parcel_to_vertex(values, atlas.surface_labels)
+    cmap = cmap or (C.DIVERGING if center is not None else C.POSITIVE)
+    shown = np.isfinite(values)
+    if threshold is not None:
+        shown &= (np.abs(values - center) >= threshold) if center is not None else (values >= threshold)
+    integer = bool(np.all(np.mod(values[np.isfinite(values)], 1) == 0))
+    per_vertex = parcel_to_vertex(np.where(shown, values, np.nan), atlas.surface_labels)
 
     views = LAYOUTS[layout]
     with style.context():
@@ -122,14 +130,19 @@ def surface(
             ax.set_ylim(y0, y1)
             ax.set_aspect("equal")
             view_dir, up = render.VIEWS[(h, view)]
-            if backend == "mpl":
-                render.render_mpl(cortex.meshes[h], rgb[h], view_dir, up, ax=ax)
-            else:
-                img, (ix0, ix1, iy0, iy1) = render.render_pyvista(cortex.meshes[h], rgb[h], view_dir, up,
-                                                                  size_px=int(size_px * aw / width) * 2)
-                ax.imshow(img, extent=(ix0, ix1, iy0, iy1), interpolation="lanczos", rasterized=True)
+            render.render_mpl(cortex.meshes[h], rgb[h], view_dir, up, ax=ax)
             axes.append(ax)
             x += aw + GAP_MM
-        _colorbar(fig, size_mm, width - PAD_MM - 16, 5.6, cmap, (1, 1), vmin, vmax, colorbar_label,
-                  mid=None if center is None else f"{center:g}")
+        bar = cmap
+        if threshold is not None and center is not None:  # grey out the hidden band
+            lo, hi = (center - threshold - vmin) / (vmax - vmin), (center + threshold - vmin) / (vmax - vmin)
+            grey = np.array([*to_rgb(C.SURFACE_GYRUS), 1.0])
+
+            def bar(t, cmap=cmap):
+                rgba = np.array(cmap(t))
+                rgba[(t > lo) & (t < hi)] = grey
+                return rgba
+        whole = float(vmin).is_integer() and float(vmax).is_integer()
+        _colorbar(fig, size_mm, width - PAD_MM - 16, 5.6, bar, (1, 1), vmin, vmax, colorbar_label,
+                  mid=None if center is None else f"{center:g}", integer=integer or whole)
     return fig, axes
