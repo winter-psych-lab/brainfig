@@ -47,6 +47,17 @@ YEO7_MUTED = {
     "Cont": "#df9a3e",
     "Default": "#c4505c",
 }
+CATEGORICAL_MUTED = [
+    "#5a8fbd", "#c4505c", "#3d8a57", "#df9a3e", "#8759a3", "#4fa3a5",
+    "#b5674d", "#7f8c3a", "#c37ad3", "#6b6b9e", "#a08c5b", "#4d7f8c",
+]
+
+
+def categorical(n, skip=0):
+    """``n`` muted categorical colours (cycled), starting after ``skip``."""
+    return [CATEGORICAL_MUTED[(skip + i) % len(CATEGORICAL_MUTED)] for i in range(n)]
+
+
 YEO7_NAMES = {
     "Vis": "Visual",
     "SomMot": "Somatomotor",

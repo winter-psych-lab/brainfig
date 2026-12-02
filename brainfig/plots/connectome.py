@@ -1,5 +1,7 @@
 """Connectome plot: nodes and edges projected onto one or more brain views."""
 
+import warnings
+
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.collections import LineCollection
@@ -14,6 +16,7 @@ VIEW_MARGIN = 3.0  # brain-space mm around each silhouette
 VIEW_GAP_MM = 2.5  # print mm between views
 FIG_PAD_MM = 1.5
 BOTTOM_MM = 9.0  # room for colorbar / legend
+MANY_EDGES = 2000  # warn above this when drawing every non-zero entry
 
 
 # ---------------------------------------------------------------- edges
@@ -93,7 +96,7 @@ def _edge_colors(w, t, signed, cmap, alpha):
     if signed:
         rgba = np.where((w > 0)[:, None], C.POSITIVE(t), C.NEGATIVE(t))
     else:
-        rgba = (cmap or C.EDGES)(t)
+        rgba = (cmap or C.POSITIVE)(t)  # red always means positive
     rgba = np.array(rgba)
     rgba[:, 3] = alpha[0] + (alpha[1] - alpha[0]) * t
     return rgba
@@ -105,8 +108,7 @@ def _edge_colors(w, t, signed, cmap, alpha):
 def _node_colors(node_color, atlas):
     n = atlas.n_regions
     if isinstance(node_color, str) and node_color == "network":
-        palette = C.YEO7_MUTED
-        return to_rgba_array([palette.get(net, C.NODE_GREY) for net in atlas.networks])
+        return to_rgba_array([atlas.group_color(g) for g in atlas.networks])
     if isinstance(node_color, str) and node_color == "grey":
         return to_rgba_array([C.NODE_GREY] * n)
     return to_rgba_array(node_color if len(np.shape(node_color)) else [node_color] * n)
@@ -135,17 +137,22 @@ def _node_sizes(node_size, degree):
     return np.full(len(degree), float(node_size))
 
 
-def _highlight_mask(highlight, degree):
+HUB_FRACTION = 0.05
+
+
+def _highlight_mask(highlight, degree, strength):
     n = len(degree)
     if highlight is None:
         return np.zeros(n, bool)
     if isinstance(highlight, str):
         if highlight == "involved":
             return degree > 0
-        if highlight == "hubs":  # top 5% of regions by degree
-            k = max(1, int(round(0.05 * n)))
-            cutoff = np.sort(degree)[-k]
-            return (degree >= cutoff) & (degree > 0)
+        if highlight == "hubs":  # top 5% of regions by degree, ties broken by strength
+            k = max(1, int(round(HUB_FRACTION * n)))
+            top = np.lexsort((strength, degree))[::-1][:k]
+            mask = np.zeros(n, bool)
+            mask[top] = True
+            return mask & (degree > 0)
         raise ValueError(f"highlight must be 'involved', 'hubs', indices or a mask, not {highlight!r}")
     highlight = np.asarray(highlight)
     if highlight.dtype == bool:
@@ -196,6 +203,14 @@ def _mm_axes(fig, size_mm, x, y, w, h):
 # ---------------------------------------------------------------- legends
 
 
+def _fmt_pair(lo, hi):
+    """Both colorbar ends with the same decimals; enough to give ``hi`` two
+    significant digits (0.000 / 0.063, not 0.00 / 0.06 or 1.4e-05)."""
+    top = max(abs(lo), abs(hi))
+    d = 2 if top == 0 or top >= 0.1 else int(np.ceil(-np.log10(top))) + 1
+    return f"{lo:.{d}f}", f"{hi:.{d}f}"
+
+
 def _over_white(rgba):
     rgba = np.asarray(rgba, float)
     a = rgba[..., 3:4]
@@ -211,8 +226,9 @@ def _colorbar(fig, size_mm, x, y, cmap, alpha, lo, hi, label):
     ax.imshow(_over_white(rgba)[None], aspect="auto", extent=(0, 1, 0, 1))
     ax.set_axis_off()
     kw = dict(fontsize=5, va="top", transform=ax.transAxes)
-    ax.text(0, -0.5, f"{lo:.2f}", ha="left", **kw)
-    ax.text(1, -0.5, f"{hi:.2f}", ha="right", **kw)
+    lo_s, hi_s = _fmt_pair(lo, hi)
+    ax.text(0, -0.5, lo_s, ha="left", **kw)
+    ax.text(1, -0.5, hi_s, ha="right", **kw)
     if label:
         ax.text(0.5, -2.3, label, ha="center", color=style.INK_MUTED, **kw)
     return ax
@@ -243,9 +259,10 @@ def _legend_rows(n_items, width_mm):
     return ncol, int(np.ceil(n_items / ncol))
 
 
-def _network_legend(fig, size_mm, x, top_y, networks, width_mm):
-    """Dot + name grid, filled row by row, top edge at ``top_y`` (mm)."""
-    items = [n for n in C.YEO7_MUTED if n in set(networks)]
+def _network_legend(fig, size_mm, x, top_y, atlas, groups, width_mm):
+    """Dot + name grid in the atlas' group order, top edge at ``top_y`` (mm)."""
+    present = set(groups)
+    items = [g for g in atlas.group_colors if g in present]
     ncol, nrow = _legend_rows(len(items), width_mm)
     h = nrow * LEGEND_ROW_MM
     ax = _mm_axes(fig, size_mm, x, top_y - h, width_mm, h)
@@ -256,8 +273,8 @@ def _network_legend(fig, size_mm, x, top_y, networks, width_mm):
         r, c = divmod(k, ncol)
         cx = 0.8 + c * LEGEND_COL_MM
         cy = h - (r + 0.5) * LEGEND_ROW_MM
-        ax.scatter([cx], [cy], s=6, color=C.YEO7_MUTED[net], linewidths=0, clip_on=False)
-        ax.text(cx + 1.2, cy, C.YEO7_NAMES.get(net, net), fontsize=5, va="center", ha="left")
+        ax.scatter([cx], [cy], s=6, color=atlas.group_color(net), linewidths=0, clip_on=False)
+        ax.text(cx + 1.2, cy, atlas.group_name(net), fontsize=5, va="center", ha="left")
     return ax
 
 
@@ -273,14 +290,14 @@ def connectome(
     density=None,
     threshold=None,
     per_node=None,
-    signed=False,
+    signed=None,
     edge_cmap=None,
     edge_width=(0.15, 0.9),
     edge_alpha=(0.35, 1.0),
     node_color="grey",
     node_size="degree",
-    highlight=None,
-    unconnected="faint",
+    highlight="hubs",
+    unconnected="hide",
     outline="filled",
     orientation_labels=True,
     colorbar=True,
@@ -293,12 +310,16 @@ def connectome(
     Parameters
     ----------
     matrix : (N, N) array
-        Symmetric connectivity matrix in the atlas' region order.
+        Symmetric matrix in the atlas' region order. By default every
+        non-zero entry is drawn, so pass the edges your analysis selected
+        (e.g. CPM positive/negative masks times their weights).
     atlas : brainfig.atlases.Atlas
     views : sequence of {"axial", "sagittal", "coronal"}
-    top, density, threshold, per_node : edge selection (see ``select_edges``);
-        defaults to each region's strongest edge
-    signed : draw positive and negative edges with separate colour ramps
+    top, density, threshold, per_node : optional edge selection on top of
+        that (see ``select_edges``)
+    signed : positive edges red, negative edges blue, each with its own
+        ramp; default: on whenever the matrix has negative entries. Without
+        negative entries edges use the red ramp.
     node_color : "grey", "network", a colour, or one colour per region
     node_size : marker diameter in points, or "degree"
     highlight : "involved", "hubs", region indices or a boolean mask; these
@@ -315,11 +336,17 @@ def connectome(
     if size_legend is None:
         size_legend = by_degree
 
-    if top is None and density is None and threshold is None and per_node is None:
-        per_node = 1
+    if signed is None:
+        signed = bool(np.nanmin(matrix) < 0)
     rows, cols, w = select_edges(
         matrix, top=top, density=density, threshold=threshold, per_node=per_node, signed=signed
     )
+    if len(w) > MANY_EDGES and top is None and density is None and threshold is None and per_node is None:
+        warnings.warn(
+            f"Drawing all {len(w):,} non-zero edges. Pass the edges your analysis selected, "
+            "or thin them with top=, threshold= or per_node=.",
+            stacklevel=2,
+        )
     t = _strength(w)
     rgba = _edge_colors(w, t, signed, edge_cmap, edge_alpha)
     lw = edge_width[0] + (edge_width[1] - edge_width[0]) * t**1.5
@@ -328,7 +355,8 @@ def connectome(
     degree = np.bincount(np.concatenate([rows, cols]), minlength=atlas.n_regions)
     ncol = _node_colors(node_color, atlas)
     nsize = _node_sizes(node_size, degree)
-    hl = _highlight_mask(highlight, degree)
+    strength = np.bincount(np.concatenate([rows, cols]), weights=np.abs(np.concatenate([w, w])), minlength=atlas.n_regions)
+    hl = _highlight_mask(highlight, degree, strength)
     if hl.any():
         ncol[hl] = _node_colors("network", atlas)[hl]
     show = np.ones(atlas.n_regions, bool)
@@ -396,11 +424,11 @@ def connectome(
                         x -= 4
             else:
                 x -= 16
-                _colorbar(fig, size_mm, x, 5.6, edge_cmap or C.EDGES, edge_alpha, w.min(), w.max(), colorbar_label)
+                _colorbar(fig, size_mm, x, 5.6, edge_cmap or C.POSITIVE, edge_alpha, w.min(), w.max(), colorbar_label)
                 x -= 4
         if size_legend and by_degree and degree.max() > 0:
             x -= 17
             _size_legend(fig, size_mm, x, 5.6, degree.max())
         if network_legend:
-            _network_legend(fig, size_mm, FIG_PAD_MM, bottom - 1.0, legend_networks, legend_width)
+            _network_legend(fig, size_mm, FIG_PAD_MM, bottom - 1.0, atlas, legend_networks, legend_width)
     return fig, axes

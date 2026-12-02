@@ -1,18 +1,40 @@
-"""Atlas objects: region labels, hemispheres, networks and centroids.
+"""Atlas objects: region labels, hemispheres, groups and centroids.
 
-Only a local-file loader for now; the fetching registry comes later.
+Plots only rely on what is defined here (centroids, hemisphere, one group
+label per region, and the group palette), so any atlas works once it is
+wrapped in an ``Atlas``. Only a local-file loader exists so far; the
+fetching registry comes later.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
 
+from . import colors as C
+
 
 @dataclass
 class Atlas:
+    """A parcellation in MNI space.
+
+    labels : DataFrame with columns name, hemi ("L"/"R"), network, x, y, z
+        ("network" is the grouping used for colours and legends; it can
+        hold lobes or any other grouping).
+    group_colors : group -> colour, in legend order. Groups without a
+        colour get one from a generic muted palette.
+    group_names : group -> display name for legends.
+    """
+
     name: str
-    labels: pd.DataFrame  # columns: name, hemi, network, x, y, z (MNI mm)
+    labels: pd.DataFrame
+    group_colors: dict = field(default_factory=dict)
+    group_names: dict = field(default_factory=dict)
+
+    def __post_init__(self):
+        missing = [g for g in pd.unique(self.labels["network"]) if g not in self.group_colors]
+        extra = dict(zip(missing, C.categorical(len(missing), skip=len(self.group_colors))))
+        self.group_colors = {**self.group_colors, **extra}
 
     @property
     def n_regions(self):
@@ -29,6 +51,12 @@ class Atlas:
     @property
     def hemi(self):
         return self.labels["hemi"].to_numpy()
+
+    def group_color(self, group):
+        return self.group_colors.get(group, C.NODE_GREY)
+
+    def group_name(self, group):
+        return self.group_names.get(group, str(group))
 
 
 def schaefer_from_centroid_csv(path, name=None):
@@ -47,7 +75,13 @@ def schaefer_from_centroid_csv(path, name=None):
     )
     if name is None:
         name = f"schaefer{len(labels)}"
-    return Atlas(name=name, labels=labels)
+    seven = set(labels["network"]) <= set(C.YEO7_MUTED)
+    return Atlas(
+        name=name,
+        labels=labels,
+        group_colors=dict(C.YEO7_MUTED) if seven else {},
+        group_names=dict(C.YEO7_NAMES) if seven else {},
+    )
 
 
 def check_matrix(matrix, atlas):

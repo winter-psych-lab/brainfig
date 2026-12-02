@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
+from brainfig import colors as C
 from brainfig.atlases import schaefer_from_centroid_csv
 from brainfig.plots.connectome import connectome
 from brainfig.style import save
@@ -22,14 +23,15 @@ fc = np.loadtxt(HERE / "data" / "schaefer400_hcp_group_fc.csv", delimiter=",")
 np.fill_diagonal(fc, 0)
 atlas = schaefer_from_centroid_csv(HERE / "data" / "Schaefer2018_400Parcels_7Networks_centroids.csv")
 
-BASE = dict(signed=True, per_node=1, top=150)  # 75 positive + 75 negative
+# Round-2 defaults, pinned so the images stay reproducible.
+BASE = dict(signed=True, per_node=1, top=150, highlight=None, unconnected="faint")  # 75 + 75 edges
 
 VARIANTS = {
     "A_base_150": dict(BASE),
     "B_sparse_80": dict(BASE, top=80),
     "C_hubs_highlighted": dict(BASE, highlight="hubs"),
     "D_connected_only": dict(BASE, highlight="involved", unconnected="hide"),
-    "E_unsigned": dict(per_node=1, top=150),
+    "E_unsigned": dict(BASE, signed=False, edge_cmap=C.EDGES),
 }
 
 for name, kw in VARIANTS.items():
