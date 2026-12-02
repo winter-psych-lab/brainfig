@@ -35,6 +35,7 @@ class Atlas:
     group_names: dict = field(default_factory=dict)
     group_abbr: dict = field(default_factory=dict)
     group_order: list = field(default_factory=list)
+    surface_labels: dict = None  # {hemi: region number per vertex (1..N, 0 = none)}
 
     def __post_init__(self):
         missing = [g for g in pd.unique(self.labels["network"]) if g not in self.group_colors]

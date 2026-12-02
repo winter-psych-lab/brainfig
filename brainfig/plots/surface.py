@@ -1,0 +1,135 @@
+"""Cortical surface maps: one value per region painted onto fsLR-32k."""
+
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.colors import to_rgb
+
+from .. import colors as C
+from .. import render, style
+from ..surfaces import HEMIS, parcel_to_vertex, sulcal_depth
+from .connectome import _colorbar, _mm_axes
+
+PAD_MM = 1.5
+GAP_MM = 1.5
+BOTTOM_MM = 9.0
+LAYOUTS = {
+    "row": [("L", "lateral"), ("L", "medial"), ("R", "medial"), ("R", "lateral")],
+    "lateral": [("L", "lateral"), ("R", "lateral")],
+}
+
+
+class Cortex:
+    """Surfaces, sulcal depth and medial wall for one surface type."""
+
+    def __init__(self, meshes, sulc, wall):
+        self.meshes, self.sulc, self.wall = meshes, sulc, wall
+
+    @classmethod
+    def from_folder(cls, folder, surface="inflated"):
+        from ..surfaces import load_fslr, medial_wall
+
+        meshes = load_fslr(folder, surface)
+        mid = meshes if surface == "midthickness" else load_fslr(folder, "midthickness")
+        inflated = meshes if surface == "inflated" else load_fslr(folder, "inflated")
+        sulc = {h: sulcal_depth(mid[h], inflated[h]) for h in HEMIS}
+        return cls(meshes, sulc, medial_wall(folder))
+
+
+def _base_rgb(sulc, wall):
+    """Two-tone grey from sulcal depth: gyri light, sulci darker."""
+    t = 1 / (1 + np.exp(-sulc / 2.5))
+    g, s = np.array(to_rgb(C.SURFACE_GYRUS)), np.array(to_rgb(C.SURFACE_SULCUS))
+    rgb = (1 - t)[:, None] * g + t[:, None] * s
+    rgb[wall] = to_rgb(C.SURFACE_WALL)
+    return rgb
+
+
+def _boundaries(labels, faces):
+    """Vertices on a region border (one side only, so outlines stay thin)."""
+    a, b = labels[faces], labels[np.roll(faces, 1, axis=1)]
+    edge = (a != b) & (a > 0) & (b > 0)
+    mark = np.zeros(len(labels), bool)
+    hi = np.where(a > b, faces, np.roll(faces, 1, axis=1))  # the side with the larger label
+    mark[hi[edge]] = True
+    return mark
+
+
+def surface(
+    values,
+    atlas,
+    cortex,
+    *,
+    layout="row",
+    cmap=None,
+    vmin=None,
+    vmax=None,
+    center=None,
+    outline=None,
+    backend="mpl",
+    colorbar_label="",
+    width=style.ONE_HALF,
+    size_px=1200,
+):
+    """Paint one value per region (atlas order) onto the cortex.
+
+    cortex : Cortex (surfaces + sulcal depth), e.g. ``Cortex.from_folder(..., "inflated")``
+    center : value at the middle of a diverging colormap (symmetric limits)
+    outline : None, or a colour for thin region borders (e.g. "white")
+    backend : "mpl" (pure matplotlib) or "pyvista"
+    """
+    values = np.asarray(values, float)
+    if len(values) != atlas.n_regions:
+        raise ValueError(f"Got {len(values)} values, but atlas '{atlas.name}' has {atlas.n_regions} regions.")
+    if atlas.surface_labels is None:
+        raise ValueError(f"Atlas '{atlas.name}' has no surface labels.")
+    if center is not None:
+        span = np.nanmax(np.abs(values - center))
+        vmin, vmax = center - span, center + span
+    vmin = np.nanmin(values) if vmin is None else vmin
+    vmax = np.nanmax(values) if vmax is None else vmax
+    cmap = cmap or (C.DIVERGING if center is not None else C.SEQUENTIAL)
+    per_vertex = parcel_to_vertex(values, atlas.surface_labels)
+
+    views = LAYOUTS[layout]
+    with style.context():
+        # project every view once to get extents at a common scale
+        rgb, ext = {}, []
+        for h in HEMIS:
+            base = _base_rgb(cortex.sulc[h], cortex.wall[h])
+            v = per_vertex[h]
+            m = np.isfinite(v) & ~cortex.wall[h]
+            base[m] = cmap((v[m] - vmin) / (vmax - vmin))[:, :3]
+            if outline is not None:
+                b = _boundaries(atlas.surface_labels[h], cortex.meshes[h].faces) & m
+                base[b] = 0.6 * base[b] + 0.4 * np.array(to_rgb(outline))
+            rgb[h] = base
+        for h, view in views:
+            r, u, _ = render._basis(*render.VIEWS[(h, view)])
+            xy = np.column_stack([cortex.meshes[h].vertices @ r, cortex.meshes[h].vertices @ u])
+            ext.append((xy[:, 0].min(), xy[:, 0].max(), xy[:, 1].min(), xy[:, 1].max()))
+        spans = np.array([[x1 - x0, y1 - y0] for x0, x1, y0, y1 in ext])
+        scale = (width - 2 * PAD_MM - GAP_MM * (len(views) - 1)) / spans[:, 0].sum()
+        brain_h = spans[:, 1].max() * scale
+        height = PAD_MM + brain_h + BOTTOM_MM
+        fig = plt.figure(figsize=style.mm(width, height))
+        size_mm = (width, height)
+        axes, x = [], PAD_MM
+        for (h, view), (x0, x1, y0, y1), (w, hh) in zip(views, ext, spans):
+            aw, ah = w * scale, hh * scale
+            ax = _mm_axes(fig, size_mm, x, BOTTOM_MM + (brain_h - ah) / 2, aw, ah)
+            ax.set_axis_off()
+            ax.set_xlim(x0, x1)
+            ax.set_ylim(y0, y1)
+            ax.set_aspect("equal")
+            view_dir, up = render.VIEWS[(h, view)]
+            if backend == "mpl":
+                render.render_mpl(cortex.meshes[h], rgb[h], view_dir, up, ax=ax)
+            else:
+                img, (ix0, ix1, iy0, iy1) = render.render_pyvista(cortex.meshes[h], rgb[h], view_dir, up,
+                                                                  size_px=int(size_px * aw / width) * 2)
+                ax.imshow(img, extent=(ix0, ix1, iy0, iy1), interpolation="lanczos", rasterized=True)
+            axes.append(ax)
+            x += aw + GAP_MM
+        _colorbar(fig, size_mm, width - PAD_MM - 16, 5.6, cmap, (1, 1), vmin, vmax, colorbar_label,
+                  mid=None if center is None else f"{center:g}")
+    return fig, axes

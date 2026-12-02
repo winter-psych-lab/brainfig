@@ -24,6 +24,16 @@ NEGATIVE = ramp("bf_negative", ["#d2dcee", "#8ea8d4", "#3f66ae", "#1b2d6b"])
 DIVERGING = ramp("bf_diverging", ["#1b2d6b", "#3f66ae", "#8ea8d4", "#d2dcee", "#ffffff",
                                   "#f2d3c9", "#e29a82", "#c65a43", "#8e1f1d"])
 
+# Surface maps. Sequential: cream -> coral -> plum (no white end, so low
+# values never read as missing data on a grey brain). Diverging alternative
+# in teal-cream-coral for maps without a natural red/blue meaning.
+SEQUENTIAL = ramp("bf_sequential", ["#f3e6c8", "#efc08f", "#e38a68", "#c4524f", "#8e2a45", "#4f1a3c"])
+TEAL_CORAL = ramp("bf_teal_coral", ["#1f5f5b", "#4f9a91", "#a9d3c8", "#f4eddc", "#f1b48d", "#dd7356", "#9c3524"])
+
+SURFACE_GYRUS = "#dcdcdc"
+SURFACE_SULCUS = "#a9a9a9"
+SURFACE_WALL = "#d4d4d4"
+
 NEUTRAL_EDGE = ramp("bf_neutral_edge", ["#dcdcdc", "#a6a6a6", "#595959"])
 
 NODE_GREY = "#9b9b9b"
