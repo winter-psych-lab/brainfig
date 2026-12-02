@@ -23,8 +23,8 @@ result = np.zeros_like(fc)
 result[r, c] = result[c, r] = w
 
 VARIANTS = {
-    "A_region_color_ring": dict(ring="color", highlight=None),
-    "B_region_grey_ring_hubs": dict(ring="grey", highlight="hubs"),
+    "A_region_color_ring": dict(ring="color", highlight=None, bundle=False),
+    "B_region_grey_ring_hubs": dict(ring="grey", highlight="hubs", bundle=False),
     "C_region_bundled": dict(ring="color", highlight=None, bundle=True),
     "D_network_level": dict(level="network", width=ONE_HALF),
 }

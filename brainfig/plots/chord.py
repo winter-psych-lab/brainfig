@@ -39,7 +39,12 @@ BOTTOM_MM = 9.0
 
 
 def _group_order(atlas):
-    """Groups front (top of the circle) to back, by mean y."""
+    """Groups front (top of the circle) to back: the atlas' fixed order if it
+    has one, otherwise by the mean y of each group's regions."""
+    present = set(atlas.networks)
+    if atlas.group_order:
+        fixed = [g for g in atlas.group_order if g in present]
+        return fixed + sorted(present - set(fixed))
     y = atlas.labels.groupby("network")["y"].mean()
     return list(y.sort_values(ascending=False).index)
 
@@ -83,17 +88,32 @@ def _bezier(p0, p1, p2, p3, n=40):
     return (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t**2 * p2 + t**3 * p3
 
 
+def _pull(d):
+    """Control-point radius for ends ``d`` radians apart: neighbours stay
+    near the rim (no hooks), opposite ends pass close to the centre."""
+    return 0.92 * (1 - d / np.pi) ** 1.5
+
+
+def _angdist(a, b):
+    return np.abs(np.angle(np.exp(1j * (a - b))))
+
+
 def _edge_paths(ai, aj, bundle_i=None, bundle_j=None):
-    """Cubic Bézier per edge; nearby ends arc along the rim, opposite ends pass the centre."""
+    """Cubic Bézier per edge. With ``bundle_*`` (group mid-angles) the control
+    points sit on the groups, so edges between the same two groups run
+    together; edges within one group are not bundled."""
     paths = []
     for k in range(len(ai)):
+        d = _angdist(ai[k], aj[k])
+        th_i, th_j, r = ai[k], aj[k], _pull(d)
+        if bundle_i is not None and bundle_i[k] != bundle_j[k]:
+            # bundle long edges only: short ones (neighbouring groups) would loop
+            s_ = np.clip((d - 0.6) / 1.2, 0, 1)
+            th_i += s_ * np.angle(np.exp(1j * (bundle_i[k] - ai[k])))
+            th_j += s_ * np.angle(np.exp(1j * (bundle_j[k] - aj[k])))
+            r = (1 - s_) * r + s_ * max(0.25, _pull(_angdist(bundle_i[k], bundle_j[k])))
         u_i, u_j = _unit(np.array([ai[k], aj[k]]))
-        d = np.abs(np.angle(np.exp(1j * (ai[k] - aj[k]))))  # angular distance, 0..pi
-        beta = 0.92 * (1 - d / np.pi) ** 1.5  # near rim for neighbours: no hooks
-        if bundle_i is not None:
-            c_i, c_j = _unit(np.array([bundle_i[k], bundle_j[k]])) * 0.45
-        else:
-            c_i, c_j = u_i * beta, u_j * beta
+        c_i, c_j = _unit(np.array([th_i, th_j])) * r
         paths.append(_bezier(u_i * R_NODE, c_i, c_j, u_j * R_NODE))
     return paths
 
@@ -140,8 +160,8 @@ def chord(
     level="region",
     signed=None,
     ring="color",
-    bundle=False,
-    highlight="hubs",
+    bundle=True,
+    highlight=None,
     node_size="degree",
     edge_width=(0.15, 0.9),
     edge_alpha=(0.35, 1.0),
@@ -155,7 +175,9 @@ def chord(
         ribbon per pair of groups (per hemisphere), its width = number of edges.
     ring : "color" (group colours) or "grey" band around the circle
     bundle : route region-level edges through their groups, so edges between
-        the same two groups run together
+        the same two groups run together (default); False draws direct curves
+    highlight : as in ``connectome``; default None keeps all nodes grey, since
+        the ring already shows the networks
     """
     matrix = check_matrix(matrix, atlas)
     if signed is None:
@@ -268,13 +290,17 @@ def _network_arcs(nodes):
     return order, start, arc
 
 
-def _network_panel(ax, atlas, G, nodes, color, unit):
-    """One chord circle: fixed group arcs, a ribbon per group pair (width = edge count * unit)."""
+def _network_panel(ax, atlas, G, nodes, unit):
+    """One chord circle: fixed group arcs, a ribbon per group pair (width = edge count * unit).
+
+    A ribbon takes the colour of its busier end (the network with more edges
+    in this circle), so a widely connected network shows as one colour fanning out.
+    """
     order, start, arc = _network_arcs(nodes)
     total = G.sum(1) + np.diag(G)  # self-pairs use two ends
     # centre each group's ribbons within its arc
     cursor = {k: start[k][0] + (arc - total[k] * unit) / 2 for k in start}
-    polys = []
+    polys, colors, widths = [], [], []
     pos = {k: i for i, k in enumerate(order)}
     for a in order:
         partners = sorted(range(len(nodes)), key=lambda b: (pos[b] - pos[a]) % len(order))
@@ -287,13 +313,16 @@ def _network_panel(ax, atlas, G, nodes, color, unit):
             if a == b:
                 b0 = cursor[a]
                 cursor[a] += wa
-                polys.append(_ribbon(a0, a0 + wa, b0, b0 + wa, R_RING[0] - 0.01))
             else:
                 b0 = cursor[b]
                 cursor[b] += wa
-                polys.append(_ribbon(a0, a0 + wa, b0, b0 + wa, R_RING[0] - 0.01))
-    ax.add_collection(PolyCollection(polys, facecolors=[color], edgecolors="white", linewidths=0.2,
-                                     alpha=0.55, zorder=2))
+            polys.append(_ribbon(a0, a0 + wa, b0, b0 + wa, R_RING[0] - 0.01))
+            owner = a if total[a] >= total[b] else b
+            colors.append(atlas.group_color(nodes[owner][1]))
+            widths.append(wa)
+    draw = np.argsort(widths)[::-1]  # wide ribbons first, thin ones stay visible on top
+    ax.add_collection(PolyCollection([polys[i] for i in draw], facecolors=[colors[i] for i in draw],
+                                     edgecolors="white", linewidths=0.2, alpha=0.7, zorder=2))
 
     for k, (hemi, group) in enumerate(nodes):
         a0, a1 = start[k]
@@ -314,9 +343,9 @@ def _network_chord(matrix, atlas, *, signed, width):
              if ((atlas.hemi == h) & (atlas.networks == g)).any()]
     index = {n: k for k, n in enumerate(nodes)}
     keys = list(zip(atlas.hemi, atlas.networks))
-    panels = [(w > 0, C.POSITIVE(0.85), "Positive")]
+    panels = [(w > 0, None, "Positive")]
     if signed and (w < 0).any():
-        panels.append((w < 0, C.NEGATIVE(0.85), "Negative"))
+        panels.append((w < 0, None, "Negative"))
     counts = [_group_counts(rows[m], cols[m], keys, index) for m, _, _ in panels]
     # one ribbon scale for all panels: the busiest group fills 92% of its arc
     busiest = max((G.sum(1) + np.diag(G)).max() for G in counts)
@@ -329,13 +358,13 @@ def _network_chord(matrix, atlas, *, signed, width):
         fig = plt.figure(figsize=style.mm(width, height))
         x0 = (width - (n * side + 4 * (n - 1))) / 2
         axes = []
-        for k, (mask, color, name) in enumerate(panels):
+        for k, (mask, _, name) in enumerate(panels):
             ax = _mm_axes(fig, (width, height), x0 + k * (side + 4), 5.0, side, side)
             ax.set_xlim(-1.42, 1.42)
             ax.set_ylim(-1.42, 1.42)
             ax.set_aspect("equal")
             ax.set_axis_off()
-            _network_panel(ax, atlas, counts[k], nodes, color, unit)
+            _network_panel(ax, atlas, counts[k], nodes, unit)
             ax.text(0, -1.42, f"{name} · {int(mask.sum())} edges", fontsize=6, ha="center", va="top")
             axes.append(ax)
         fig.text(0.5, 0.01, "Ribbon width: number of edges between two networks",

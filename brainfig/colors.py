@@ -58,6 +58,10 @@ def categorical(n, skip=0):
     return [CATEGORICAL_MUTED[(skip + i) % len(CATEGORICAL_MUTED)] for i in range(n)]
 
 
+# Front-to-back order (mean y of Schaefer-400 parcels), fixed so chord plots
+# of different Schaefer resolutions share one layout.
+YEO7_ORDER = ["Limbic", "Cont", "Default", "SalVentAttn", "SomMot", "DorsAttn", "Vis"]
+
 YEO7_ABBR = {
     "Vis": "VIS",
     "SomMot": "SMN",

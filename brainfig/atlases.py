@@ -25,6 +25,8 @@ class Atlas:
         colour get one from a generic muted palette.
     group_names : group -> display name for legends.
     group_abbr : group -> short label (e.g. around a chord ring).
+    group_order : groups front to back, for circular layouts; empty means
+        "order by mean y of each group's regions".
     """
 
     name: str
@@ -32,6 +34,7 @@ class Atlas:
     group_colors: dict = field(default_factory=dict)
     group_names: dict = field(default_factory=dict)
     group_abbr: dict = field(default_factory=dict)
+    group_order: list = field(default_factory=list)
 
     def __post_init__(self):
         missing = [g for g in pd.unique(self.labels["network"]) if g not in self.group_colors]
@@ -87,6 +90,7 @@ def schaefer_from_centroid_csv(path, name=None):
         group_colors=dict(C.YEO7_MUTED) if seven else {},
         group_names=dict(C.YEO7_NAMES) if seven else {},
         group_abbr=dict(C.YEO7_ABBR) if seven else {},
+        group_order=list(C.YEO7_ORDER) if seven else [],
     )
 
 
