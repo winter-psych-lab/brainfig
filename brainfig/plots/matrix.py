@@ -1,9 +1,9 @@
 """Connectivity matrices at region level and network level.
 
-Order: the atlas' standard order, hemisphere by hemisphere (for Schaefer:
-left VIS ... DMN, then right VIS ... DMN, exactly as in the atlas files).
-Network colour strips with short labels and L / R markers run along the
-edges; network-level matrices keep the hemispheres apart (14 x 14 for Yeo-7).
+Order: networks in the atlas' standard order (Schaefer: VIS ... DMN), both
+hemispheres together; within a network, left then right regions in atlas
+order. Network colour strips with short labels run along the edges, and
+network-level matrices count edges per network pair (7 x 7 for Yeo-7).
 """
 
 import matplotlib.pyplot as plt
@@ -18,12 +18,12 @@ from .connectome import _colorbar, _edge_colors, _mm_axes, _over_white, _strengt
 
 PAD_MM = 1.5
 BOTTOM_MM = 9.0
-LABEL_MM = 9.0  # strip + short labels + L/R marker on each labelled side
+LABEL_MM = 6.5  # strip + short labels on each labelled side (minimum)
+CHAR_MM = 1.0  # approximate width of one 5 pt character
 STRIP_MM = 1.0
 GAP_MM = 0.4
 SPARSE_BELOW = 0.05  # draw entries as markers when fewer than 5% are non-zero
 GRID = "#d9d9d9"
-HEMI_LINE = "#9e9e9e"
 HEMIS = ("L", "R")
 
 
@@ -37,47 +37,54 @@ def _groups(atlas):
 
 
 def region_order(atlas):
-    """Region indices hemisphere by hemisphere, groups in standard order,
-    regions in atlas order within; blocks as ``(hemi, group, start, stop)``."""
+    """Region indices network by network (standard order), left then right
+    regions in atlas order within each; blocks as ``(group, start, stop)``."""
     lab = atlas.labels
+    hemi_rank = lab["hemi"].map({h: k for k, h in enumerate(HEMIS)}).fillna(len(HEMIS)).to_numpy()
     idx, blocks = [], []
-    for h in HEMIS:
-        for g in _groups(atlas):
-            m = np.flatnonzero((lab["hemi"] == h).to_numpy() & (lab["network"] == g).to_numpy())
-            if len(m):
-                blocks.append((h, g, len(idx), len(idx) + len(m)))
-                idx.extend(m)
+    for g in _groups(atlas):
+        m = np.flatnonzero((lab["network"] == g).to_numpy())
+        m = m[np.argsort(hemi_rank[m], kind="stable")]
+        blocks.append((g, len(idx), len(idx) + len(m)))
+        idx.extend(m)
     return np.array(idx), blocks
 
 
 def network_blocks(atlas):
-    """(hemi, group) pairs in matrix order, as one-cell blocks."""
-    keys = [(h, g) for h in HEMIS for g in _groups(atlas)
-            if ((atlas.hemi == h) & (atlas.networks == g)).any()]
-    return keys, [(h, g, k, k + 1) for k, (h, g) in enumerate(keys)]
+    """Groups in matrix order, as one-cell blocks."""
+    groups = _groups(atlas)
+    return groups, [(g, k, k + 1) for k, g in enumerate(groups)]
 
 
 # ---------------------------------------------------------------- frame and labels
 
 
-def _frame(width_mm, side_mm, top_labels, bottom_band=BOTTOM_MM, title_mm=0.0):
+def _label_mm(atlas):
+    """Space for strips + labels: enough for the longest short label."""
+    longest = max(len(atlas.group_short(g)) for g in _groups(atlas))
+    return max(LABEL_MM, longest * CHAR_MM + 3.0)
+
+
+def _frame(width_mm, side_mm, top_labels, bottom_band=BOTTOM_MM, title_mm=0.0, lab=LABEL_MM):
     """Square axes of ``side_mm``, labels on the left and on top or bottom."""
-    height = PAD_MM + title_mm + LABEL_MM + side_mm + bottom_band
+    height = PAD_MM + title_mm + lab + side_mm + bottom_band
     fig = plt.figure(figsize=style.mm(width_mm, height))
-    x0 = (width_mm - side_mm - LABEL_MM) / 2 + LABEL_MM
-    y0 = bottom_band + (0 if top_labels else LABEL_MM)
+    x0 = (width_mm - side_mm - lab) / 2 + lab
+    y0 = bottom_band + (0 if top_labels else lab)
     ax = _mm_axes(fig, (width_mm, height), x0, y0, side_mm, side_mm)
     ax.set_axis_off()
     return fig, ax, (width_mm, height), (x0, x0 + side_mm)
 
 
 def _labels(ax, atlas, blocks, n, side_mm, col_side, dots=False):
-    """Network strips (or dots) with short labels, and L / R markers, on the
-    left and on ``col_side`` ("top" or "bottom")."""
+    """Network strips (or dots) with short labels on the left and on
+    ``col_side`` ("top" or "bottom")."""
     unit = n / side_mm  # data units per mm
     s, gap = STRIP_MM * unit, GAP_MM * unit
-    narrow = min(b - a for _, _, a, b in blocks) / unit < 4.4  # mm: rotate column labels
-    for h, g, a, b in blocks:
+    longest = max(len(atlas.group_short(g)) for g, _, _ in blocks)
+    # rotate column labels when the narrowest block cannot hold the longest label
+    narrow = min(b - a for _, a, b in blocks) / unit < max(4.4, longest * CHAR_MM + 0.8)
+    for g, a, b in blocks:
         color, mid, text = atlas.group_color(g), (a + b) / 2, atlas.group_short(g)
         # rows (left)
         if dots:
@@ -95,30 +102,17 @@ def _labels(ax, atlas, blocks, n, side_mm, col_side, dots=False):
         va = "top" if col_side == "bottom" else "bottom"
         ax.text(mid, y_text, text, fontsize=5, ha="center", va=va, rotation=90 if narrow else 0,
                 clip_on=False)
-    # L / R markers outside the labels, centred on each hemisphere
-    reach = (LABEL_MM - 1.0) * unit
-    for h in HEMIS:
-        span = [(a, b) for hh, _, a, b in blocks if hh == h]
-        if not span:
-            continue
-        lo, hi = span[0][0], span[-1][1]
-        kw = dict(fontsize=5, color=style.INK_MUTED, clip_on=False)
-        ax.text(-reach, (lo + hi) / 2, h, ha="center", va="center", **kw)
-        y = n + reach if col_side == "bottom" else -reach
-        ax.text((lo + hi) / 2, y, h, ha="center", va="center", **kw)
 
 
-def _separators(ax, blocks, n, layout, color, lw, hemi_color, hemi_lw):
-    """Lines between networks, and a stronger one between the hemispheres."""
-    net, hemi = [], []
-    for (h0, _, _, b), (h1, _, _, _) in zip(blocks[:-1], blocks[1:]):
+def _separators(ax, blocks, n, layout, color, lw):
+    """Lines between networks."""
+    segs = []
+    for _, _, b in blocks[:-1]:
         if layout == "lower":
-            seg = [[(b, b), (b, n)], [(0, b), (b, b)]]
+            segs += [[(b, b), (b, n)], [(0, b), (b, b)]]
         else:
-            seg = [[(b, 0), (b, n)], [(0, b), (n, b)]]
-        (hemi if h0 != h1 else net).extend(seg)
-    ax.add_collection(LineCollection(net, colors=color, linewidths=lw, zorder=3))
-    ax.add_collection(LineCollection(hemi, colors=hemi_color, linewidths=hemi_lw, zorder=3))
+            segs += [[(b, 0), (b, n)], [(0, b), (n, b)]]
+    ax.add_collection(LineCollection(segs, colors=color, linewidths=lw, zorder=3))
 
 
 def _outline(ax, n, layout):
@@ -143,11 +137,12 @@ def _region(matrix, atlas, *, layout, signed, width, edge_alpha=(0.35, 1.0)):
     n = len(R)
     off = ~np.eye(n, dtype=bool)
     sparse = np.count_nonzero(R[off]) / off.sum() < SPARSE_BELOW
-    side = min(width - 2 * PAD_MM - LABEL_MM, 62.0)
+    lab = _label_mm(atlas)
+    side = min(width - 2 * PAD_MM - lab, 62.0)
     col_side = "bottom" if layout == "lower" else "top"
 
     with style.context():
-        fig, ax, size_mm, (left, right) = _frame(width, side, col_side == "top")
+        fig, ax, size_mm, (left, right) = _frame(width, side, col_side == "top", lab=lab)
         _equal_axes(ax, n)
         if sparse:
             rows, cols = np.nonzero(np.triu(R, 1))
@@ -165,7 +160,7 @@ def _region(matrix, atlas, *, layout, signed, width, edge_alpha=(0.35, 1.0)):
             size = max(side / n / 25.4 * 72, 1.4)  # points; at least 1.4 pt
             ax.scatter(c_[order] + 0.5, r_[order] + 0.5, s=size**2, marker="s", c=rgba[order],
                        linewidths=0, zorder=2)
-            _separators(ax, blocks, n, layout, GRID, 0.3, HEMI_LINE, 0.45)
+            _separators(ax, blocks, n, layout, GRID, 0.3)
         else:
             A = R.astype(float).copy()
             np.fill_diagonal(A, np.nan)
@@ -175,7 +170,7 @@ def _region(matrix, atlas, *, layout, signed, width, edge_alpha=(0.35, 1.0)):
             rgba = C.DIVERGING((A + vmax) / (2 * vmax))
             rgba[np.isnan(A)] = (1, 1, 1, 0)
             ax.imshow(rgba, extent=(0, n, n, 0), interpolation="nearest", zorder=1, rasterized=True)
-            _separators(ax, blocks, n, layout, "white", 0.4, "white", 0.9)
+            _separators(ax, blocks, n, layout, "white", 0.4)
         _outline(ax, n, layout)
         _labels(ax, atlas, blocks, n, side, col_side)
 
@@ -197,15 +192,15 @@ def _region(matrix, atlas, *, layout, signed, width, edge_alpha=(0.35, 1.0)):
 
 
 def network_counts(matrix, atlas, normalise=None):
-    """Edges per pair of (hemisphere, group), separately for positive and
-    negative edges, in the lower triangle (row >= column).
+    """Edges per pair of groups (both hemispheres together), separately for
+    positive and negative edges, in the lower triangle (row >= column).
 
     ``normalise="share"`` divides by the number of possible region pairs, so
     large networks are not favoured; values are then percentages.
     """
     keys, _ = network_blocks(atlas)
     index = {k: i for i, k in enumerate(keys)}
-    member = [index[(h, g)] for h, g in zip(atlas.hemi, atlas.networks)]
+    member = [index[g] for g in atlas.networks]
     rows, cols, w = select_edges(matrix)
     P = np.zeros((len(keys), len(keys)))
     N = np.zeros_like(P)
@@ -253,18 +248,11 @@ def _grid(ax, k, layout):
     ax.add_collection(LineCollection([list(e) for e in edges], colors=GRID, linewidths=0.3, zorder=4))
 
 
-def _hemi_split(ax, blocks, k, layout):
-    """Stronger line between left and right hemisphere in a network matrix."""
-    b = next((a for (h, _, a, _) in blocks if h == "R"), None)
-    if b:
-        segs = [[(b, b), (b, k)], [(0, b), (b, b)]] if layout == "lower" else [[(b, 0), (b, k)], [(0, b), (k, b)]]
-        ax.add_collection(LineCollection(segs, colors=HEMI_LINE, linewidths=0.5, zorder=4.5))
-
-
 def _network(matrix, atlas, *, layout, reduce, normalise, width, annotate=True):
     keys, blocks = network_blocks(atlas)
     _, P, N = network_counts(matrix, atlas, normalise)
     k = len(keys)
+    lab = _label_mm(atlas)
     share = normalise == "share"
     unit_label = "(%)" if share else "edges"  # share: % of possible region pairs
     num = dict(decimals=1) if share else dict(integer=True)
@@ -273,12 +261,11 @@ def _network(matrix, atlas, *, layout, reduce, normalise, width, annotate=True):
         if reduce == "difference":
             D = P - N
             vmax = np.abs(D).max() or 1
-            cell = min((width - 2 * PAD_MM - LABEL_MM) / k, 5.0)
-            fig, ax, size_mm, (left, right) = _frame(width, k * cell, False)
+            cell = min((width - 2 * PAD_MM - lab) / k, 5.0)
+            fig, ax, size_mm, (left, right) = _frame(width, k * cell, False, lab=lab)
             _equal_axes(ax, k)
             _cells(ax, D, k, C.DIVERGING, vmax, share, annotate, signed_text=True)
             _grid(ax, k, "lower")
-            _hemi_split(ax, blocks, k, "lower")
             _labels(ax, atlas, blocks, k, k * cell, "bottom", dots=True)
             _colorbar(fig, size_mm, right - 16, 5.6, C.DIVERGING, (1, 1), -vmax, vmax,
                       f"Positive − negative {unit_label}", mid="0", **num)
@@ -286,8 +273,8 @@ def _network(matrix, atlas, *, layout, reduce, normalise, width, annotate=True):
 
         if layout == "split":  # one matrix: positive below the diagonal, negative above
             vmax = max(P.max(), N.max()) or 1
-            cell = min((width - 2 * PAD_MM - LABEL_MM) / k, 5.0)
-            fig, ax, size_mm, (left, right) = _frame(width, k * cell, False)
+            cell = min((width - 2 * PAD_MM - lab) / k, 5.0)
+            fig, ax, size_mm, (left, right) = _frame(width, k * cell, False, lab=lab)
             _equal_axes(ax, k)
             Poff = P.copy()
             np.fill_diagonal(Poff, 0)
@@ -313,7 +300,6 @@ def _network(matrix, atlas, *, layout, reduce, normalise, width, annotate=True):
                             ax.text(r + 0.5, c + 0.5, _fmt_cell(v, share), fontsize=4.5, ha="center",
                                     va="center", color="white" if t > 0.55 else style.INK, zorder=5)
             _grid(ax, k, "full")
-            _hemi_split(ax, blocks, k, "full")
             _labels(ax, atlas, blocks, k, k * cell, "bottom", dots=True)
             x = right
             for cmap, name in ((C.NEGATIVE, "Negative · above"), (C.POSITIVE, "Positive · below")):
@@ -327,10 +313,10 @@ def _network(matrix, atlas, *, layout, reduce, normalise, width, annotate=True):
                   if M.any()]
         vmax = max(M.max() for M, _, _ in panels)
         gap = 4.0
-        cell = min((width - 2 * PAD_MM - len(panels) * LABEL_MM - gap * (len(panels) - 1)) / (k * len(panels)), 6.0)
-        block = k * cell + LABEL_MM
+        cell = min((width - 2 * PAD_MM - len(panels) * lab - gap * (len(panels) - 1)) / (k * len(panels)), 6.0)
+        block = k * cell + lab
         title = 4.5
-        height = PAD_MM + title + k * cell + LABEL_MM + BOTTOM_MM
+        height = PAD_MM + title + k * cell + lab + BOTTOM_MM
         fig = plt.figure(figsize=style.mm(width, height))
         size_mm = (width, height)
         x0 = (width - (len(panels) * block + gap * (len(panels) - 1))) / 2
@@ -338,12 +324,11 @@ def _network(matrix, atlas, *, layout, reduce, normalise, width, annotate=True):
         totals = {"Positive": int(counts_P.sum()), "Negative": int(counts_N.sum())}
         axes = []
         for m, (M, cmap, name) in enumerate(panels):
-            ax = _mm_axes(fig, size_mm, x0 + m * (block + gap) + LABEL_MM, BOTTOM_MM + LABEL_MM, k * cell, k * cell)
+            ax = _mm_axes(fig, size_mm, x0 + m * (block + gap) + lab, BOTTOM_MM + lab, k * cell, k * cell)
             ax.set_axis_off()
             _equal_axes(ax, k)
             _cells(ax, M, k, cmap, vmax, share, annotate)
             _grid(ax, k, "lower")
-            _hemi_split(ax, blocks, k, "lower")
             _labels(ax, atlas, blocks, k, k * cell, "bottom", dots=True)
             ax.text(k / 2, -0.6, f"{name} · {totals[name]} edges", fontsize=6, ha="center", va="bottom")
             axes.append(ax)
@@ -358,12 +343,13 @@ def _network(matrix, atlas, *, layout, reduce, normalise, width, annotate=True):
 # ---------------------------------------------------------------- public
 
 
-def matrix(matrix, atlas, *, level="region", layout=None, reduce="count", normalise=None, signed=None,
+def matrix(matrix, atlas, *, level=None, layout=None, reduce="count", normalise=None, signed=None,
            annotate=True, width=None):
-    """Connectivity matrix in the atlas' standard order, hemisphere by hemisphere.
+    """Connectivity matrix, networks in the atlas' standard order.
 
     level : "region" (every region pair) or "network" (edges counted per pair
-        of networks, hemispheres separate)
+        of networks, both hemispheres together). Default: "network" for
+        sparse results such as CPM edges, "region" for dense matrices.
     layout : region level: "lower" triangle, "full", or "split" (positive
         below the diagonal, negative above); default "split" for sparse
         signed results (e.g. CPM edges), "lower" for dense matrices. Network level: "pair" (one triangle per
@@ -377,13 +363,15 @@ def matrix(matrix, atlas, *, level="region", layout=None, reduce="count", normal
     matrix = check_matrix(matrix, atlas)
     if signed is None:
         signed = bool(np.nanmin(matrix) < 0)
+    off = ~np.eye(len(matrix), dtype=bool)
+    sparse = np.count_nonzero(matrix[off]) / off.sum() < SPARSE_BELOW
+    if level is None:
+        level = "network" if sparse else "region"
     if level == "network":
         layout = layout or "pair"
         width = width or (style.ONE_HALF if layout == "pair" and reduce != "difference" else style.SINGLE)
         return _network(matrix, atlas, layout=layout, reduce=reduce, normalise=normalise, width=width,
                         annotate=annotate)
     if layout is None:
-        off = ~np.eye(len(matrix), dtype=bool)
-        sparse = np.count_nonzero(matrix[off]) / off.sum() < SPARSE_BELOW
         layout = "split" if signed and sparse else "lower"
     return _region(matrix, atlas, layout=layout, signed=signed, width=width or style.SINGLE)

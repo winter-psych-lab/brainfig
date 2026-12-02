@@ -3,6 +3,7 @@
 from .atlases import Atlas, schaefer_from_centroid_csv
 from .plots.chord import chord
 from .plots.connectome import connectome
+from .plots.matrix import matrix
 from .style import DOUBLE, ONE_HALF, SINGLE, context, save
 
 __all__ = [
@@ -10,6 +11,7 @@ __all__ = [
     "schaefer_from_centroid_csv",
     "connectome",
     "chord",
+    "matrix",
     "context",
     "save",
     "SINGLE",

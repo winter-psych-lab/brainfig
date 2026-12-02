@@ -17,7 +17,7 @@ from brainfig.style import save
 
 HERE = Path(__file__).parent
 DATA = HERE / "data"
-OUT = HERE / "matrix_round2"
+OUT = HERE / "matrix_round2_final"
 OUT.mkdir(exist_ok=True)
 
 
@@ -41,12 +41,12 @@ cpm400 = result(fc400, per_node=1, top=150, signed=True)
 cpm100 = result(fc100, per_node=1, top=60, signed=True)
 
 PANELS = {
-    "A_region_cpm": (cpm400, s400, {}),
+    "A_region_cpm": (cpm400, s400, dict(level="region")),
     "B_region_dense": (fc400, s400, {}),
-    "C_network_counts": (cpm400, s400, dict(level="network")),
+    "C_network_counts": (cpm400, s400, {}),
     "D_network_share": (cpm400, s400, dict(level="network", normalise="share")),
     "E_network_difference": (cpm400, s400, dict(level="network", reduce="difference")),
-    "F_region_cpm_schaefer100": (cpm100, s100, {}),
+    "F_network_schaefer100": (cpm100, s100, {}),
 }
 
 for name, (m, atlas, kw) in PANELS.items():

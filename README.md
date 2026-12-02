@@ -10,7 +10,7 @@ until it looks right, then frozen:
 |---|---|
 | `connectome` | frozen (design rounds 1–3) |
 | `chord` | frozen (design rounds 1–2) |
-| `matrix` | in design |
+| `matrix` | frozen (design rounds 1–2) |
 | `surface` | planned |
 
 ## Connectome
@@ -67,6 +67,28 @@ Defaults:
 - **Network level:** one ribbon per network pair, coloured by its busier
   network. Ribbon width is the number of edges, on one scale for both
   circles.
+
+## Matrix
+
+```python
+fig, axes = bf.matrix(edges, atlas)                    # sparse result: network counts
+fig, ax = bf.matrix(fc, atlas)                         # dense matrix: region level
+fig, ax = bf.matrix(edges, atlas, reduce="difference", level="network")
+fig, axes = bf.matrix(edges, atlas, normalise="share")
+```
+
+Defaults:
+
+- **Order:** networks in the atlas' standard order (Schaefer: VIS … DMN),
+  with both hemispheres together. Network colour strips and short labels
+  run along the edges.
+- **Sparse results** (e.g. CPM edges): one lower triangle per sign at
+  network level, with edge counts in the cells and one shared scale.
+  `reduce="difference"` gives positive minus negative in one triangle.
+  `normalise="share"` gives the percentage of possible region pairs, so
+  large networks are not favoured.
+- **Dense matrices:** the region level, lower triangle, on a diverging
+  red/blue scale centred at 0.
 
 ## Development
 
